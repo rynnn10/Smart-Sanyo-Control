@@ -32,11 +32,13 @@ android {
 
   signingConfigs {
     create("release") {
+      // Kamis 02/07/2026 16:00 - v3.8.0: sandi release TIDAK di-hardcode (repo publik).
+      // Build release WAJIB set env: KEYSTORE_PATH, STORE_PASSWORD, KEY_PASSWORD. Debug tak terpengaruh.
       val keystorePath = System.getenv("KEYSTORE_PATH") ?: "${rootDir}/my-upload-key.jks"
       storeFile = file(keystorePath)
-      storePassword = System.getenv("STORE_PASSWORD") ?: "android123"
+      storePassword = System.getenv("STORE_PASSWORD") ?: ""
       keyAlias = "upload"
-      keyPassword = System.getenv("KEY_PASSWORD") ?: "android123"
+      keyPassword = System.getenv("KEY_PASSWORD") ?: ""
     }
     create("debugConfig") {
       storeFile = file("${rootDir}/debug.keystore")
