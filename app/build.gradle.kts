@@ -22,8 +22,9 @@ android {
     // v3.4.0: azan tahan app ditutup (AlarmManager exact + boot) + volume azan via tombol; firmware v2.8.0 tombol LCD
     // v3.5.0: popup Auto Mode dirapikan (2 kartu batas, master toggle dihapus), modal Info & Panduan, hapus notif via ceklis
     // v3.6.0: tombol "Batal" di notif air kritis/penuh — override relay + matikan batas otomatis arah itu
-    versionCode = 22
-    versionName = "3.8.0" // Kamis 02/07/2026 15:40 - notif toggle, matikan azan (notif+volume), header notif rapi
+    // v3.8.0: toggle on/off notifikasi, tombol "Matikan Azan" (notif+tombol volume), header notif dirapikan
+    versionCode = 23
+    versionName = "3.9.0" // Kamis 02/07/2026 16:20 - pilih semua notif, geser semua jadwal solat ±menit
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 

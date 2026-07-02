@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <!-- Update: Kamis 02/07/2026 15:40 - v3.8.0: notif toggle, matikan azan (notif+volume), header notif rapi -->
+    <!-- Update: Kamis 02/07/2026 16:20 - v3.9.0: pilih semua notif, geser semua jadwal solat ±menit -->
     <title>Smart Sanyo Control</title>
     <!-- Google Fonts: Plus Jakarta Sans for a premium visual aesthetic -->
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap"
@@ -1001,6 +1001,12 @@
                 <div class="scheduler-title"><i class="fa-solid fa-mosque"></i> Jadwal Shalat</div>
                 <button id="fetchPrayerBtn" style="background:rgba(0,242,254,0.1); border:1px solid rgba(0,242,254,0.3); color:var(--accent-cyan); border-radius:10px; padding:6px 12px; font-size:0.75rem; font-weight:700; cursor:pointer; white-space:nowrap;"><i class="fa-solid fa-location-dot"></i> Auto Lokasi</button>
             </div>
+            <!-- Kamis 02/07/2026 16:20 - v3.9.0: geser semua jadwal solat sekaligus (mis. +3 menit dari semua) -->
+            <div style="display:flex;align-items:center;gap:8px;margin:0 0 12px;">
+                <input type="number" id="prayerShiftInput" placeholder="±menit" title="Positif = lebih lambat, negatif = lebih cepat"
+                    style="width:80px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);color:white;font-size:0.85rem;outline:none;">
+                <button id="applyPrayerShiftBtn" style="background:rgba(139,92,246,0.1);border:1px solid rgba(139,92,246,0.3);color:var(--accent-purple);border-radius:10px;padding:8px 12px;font-size:0.75rem;font-weight:700;cursor:pointer;white-space:nowrap;"><i class="fa-solid fa-clock-rotate-left"></i> Geser Semua Jadwal</button>
+            </div>
             <div id="prayerList"></div>
         </div>
 
@@ -1098,9 +1104,15 @@
                 <button class="close-btn" id="closeNotifBtn"><i class="fa-solid fa-xmark"></i></button>
             </div>
             <!-- Bilah aksi terpisah: tombol "Hapus (N)" muncul di sini, tak lagi mengganggu header -->
-            <div style="display:flex;gap:8px;align-items:center;justify-content:flex-end;padding:8px 16px;border-bottom:1px solid rgba(255,255,255,0.08);">
-                <button id="deleteSelectedNotifsBtn" style="display:none;background:rgba(239,68,68,0.15);border:1px solid rgba(239,68,68,0.4);color:var(--danger-color);border-radius:8px;padding:5px 12px;font-size:0.75rem;font-weight:700;cursor:pointer;white-space:nowrap;"><i class="fa-solid fa-trash"></i> Hapus (<span id="notifSelCount">0</span>)</button>
-                <button id="clearNotifsBtn" style="background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.3);color:var(--danger-color);border-radius:8px;padding:5px 12px;font-size:0.75rem;font-weight:700;cursor:pointer;white-space:nowrap;">Hapus Semua</button>
+            <!-- Kamis 02/07/2026 16:20 - v3.9.0: checkbox "pilih semua" di kiri bilah aksi -->
+            <div style="display:flex;gap:8px;align-items:center;justify-content:space-between;padding:8px 16px;border-bottom:1px solid rgba(255,255,255,0.08);">
+                <label style="display:flex;align-items:center;gap:6px;font-size:0.78rem;color:var(--text-secondary);cursor:pointer;">
+                    <input type="checkbox" id="notifSelectAll" style="width:16px;height:16px;accent-color:var(--danger-color);cursor:pointer;"> Pilih Semua
+                </label>
+                <div style="display:flex;gap:8px;align-items:center;">
+                    <button id="deleteSelectedNotifsBtn" style="display:none;background:rgba(239,68,68,0.15);border:1px solid rgba(239,68,68,0.4);color:var(--danger-color);border-radius:8px;padding:5px 12px;font-size:0.75rem;font-weight:700;cursor:pointer;white-space:nowrap;"><i class="fa-solid fa-trash"></i> Hapus (<span id="notifSelCount">0</span>)</button>
+                    <button id="clearNotifsBtn" style="background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.3);color:var(--danger-color);border-radius:8px;padding:5px 12px;font-size:0.75rem;font-weight:700;cursor:pointer;white-space:nowrap;">Hapus Semua</button>
+                </div>
             </div>
             <div id="notifList" style="overflow-y:auto;max-height:calc(80vh - 108px);"></div>
         </div>
@@ -2667,12 +2679,22 @@
         });
         // v3.5.0: ceklis notifikasi → hapus terpilih (native SharedPrefs / web localStorage)
         function updateNotifSelUI() {
+            var all = document.querySelectorAll('#notifList .notif-check');
             var checks = document.querySelectorAll('#notifList .notif-check:checked');
             var btn = document.getElementById('deleteSelectedNotifsBtn');
             var cnt = document.getElementById('notifSelCount');
+            var selectAll = document.getElementById('notifSelectAll');
             if (cnt) cnt.innerText = checks.length;
             if (btn) btn.style.display = checks.length > 0 ? 'inline-flex' : 'none';
+            // Kamis 02/07/2026 16:20 - v3.9.0: sinkronkan status checkbox "Pilih Semua"
+            if (selectAll) selectAll.checked = all.length > 0 && checks.length === all.length;
         }
+        // v3.9.0: centang/lepas semua notifikasi sekaligus
+        document.getElementById('notifSelectAll').addEventListener('change', function(e) {
+            var checked = e.target.checked;
+            document.querySelectorAll('#notifList .notif-check').forEach(function(c) { c.checked = checked; });
+            updateNotifSelUI();
+        });
         function deleteNotifs(times) {
             try { MqttAndroid.deleteNotifications(JSON.stringify(times)); } catch (e) { /* web: shim handle localStorage */ }
             renderNotifList();
@@ -2773,6 +2795,31 @@
 
         document.getElementById('fetchPrayerBtn').addEventListener('click', fetchPrayerTimes);
 
+        // Kamis 02/07/2026 16:20 - v3.9.0: geser semua jadwal solat sekaligus ±N menit
+        // (mis. Ashar 14:30 + 3 menit → 14:33, Maghrib 17:30 + 3 menit → 17:33, dst.)
+        function shiftAllPrayerTimes(deltaMin) {
+            PRAYER_NAMES.forEach(function(n) {
+                var t = prayerTimes[n];
+                if (!t) return;
+                var parts = t.split(':');
+                var total = (parseInt(parts[0]) * 60 + parseInt(parts[1]) + deltaMin + 1440) % 1440;
+                var hh = String(Math.floor(total / 60)).padStart(2, '0');
+                var mm = String(total % 60).padStart(2, '0');
+                prayerTimes[n] = hh + ':' + mm;
+            });
+            localStorage.setItem('prayerTimes', JSON.stringify(prayerTimes));
+            renderPrayerTimes();
+            try { MqttAndroid.savePrayerTimes(JSON.stringify(prayerTimes)); } catch(e) {}
+        }
+        document.getElementById('applyPrayerShiftBtn').addEventListener('click', function() {
+            var input = document.getElementById('prayerShiftInput');
+            var delta = parseInt(input.value);
+            if (isNaN(delta) || delta === 0) { showNotification('Isi jumlah menit dulu (boleh minus)', 'fa-triangle-exclamation'); return; }
+            shiftAllPrayerTimes(delta);
+            showNotification('Semua jadwal solat digeser ' + (delta > 0 ? '+' : '') + delta + ' menit', 'fa-clock-rotate-left');
+            input.value = '';
+        });
+
         // ─── SPLASH EFEK AIR TUMPAH ───────────────────────────────
         var splashOverlay = document.getElementById('splashOverlay');
         var splashTimeout;
@@ -2839,8 +2886,8 @@
             updateNotifBadge();
             // ponytail: panggil native Android MQTT — JS WebSocket dihapus, semua via MqttAndroid bridge
             try { if (typeof MqttAndroid !== 'undefined') MqttAndroid.connect(); } catch (e) { console.error('MqttAndroid not ready', e); }
-            // Update: Kamis 02/07/2026 15:40 - v3.8.0
-            document.getElementById('buildTimestamp').innerText = 'Kamis 02/07/2026 - v3.8.0';
+            // Update: Kamis 02/07/2026 16:20 - v3.9.0
+            document.getElementById('buildTimestamp').innerText = 'Kamis 02/07/2026 - v3.9.0';
         };
     </script>
 </body>
