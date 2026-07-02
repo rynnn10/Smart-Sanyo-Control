@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <!-- Update: Kamis 02/07/2026 16:20 - v3.9.0: pilih semua notif, geser semua jadwal solat ±menit -->
+    <!-- Update: Kamis 02/07/2026 16:40 - v3.10.0: offset geser jadwal solat tersimpan persisten -->
     <title>Smart Sanyo Control</title>
     <!-- Google Fonts: Plus Jakarta Sans for a premium visual aesthetic -->
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap"
@@ -1002,11 +1002,13 @@
                 <button id="fetchPrayerBtn" style="background:rgba(0,242,254,0.1); border:1px solid rgba(0,242,254,0.3); color:var(--accent-cyan); border-radius:10px; padding:6px 12px; font-size:0.75rem; font-weight:700; cursor:pointer; white-space:nowrap;"><i class="fa-solid fa-location-dot"></i> Auto Lokasi</button>
             </div>
             <!-- Kamis 02/07/2026 16:20 - v3.9.0: geser semua jadwal solat sekaligus (mis. +3 menit dari semua) -->
-            <div style="display:flex;align-items:center;gap:8px;margin:0 0 12px;">
+            <div style="display:flex;align-items:center;gap:8px;margin:0 0 4px;flex-wrap:wrap;">
                 <input type="number" id="prayerShiftInput" placeholder="±menit" title="Positif = lebih lambat, negatif = lebih cepat"
                     style="width:80px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);color:white;font-size:0.85rem;outline:none;">
                 <button id="applyPrayerShiftBtn" style="background:rgba(139,92,246,0.1);border:1px solid rgba(139,92,246,0.3);color:var(--accent-purple);border-radius:10px;padding:8px 12px;font-size:0.75rem;font-weight:700;cursor:pointer;white-space:nowrap;"><i class="fa-solid fa-clock-rotate-left"></i> Geser Semua Jadwal</button>
             </div>
+            <!-- v3.10.0: offset yang tersimpan & otomatis diterapkan lagi tiap "Auto Lokasi" -->
+            <div id="prayerShiftLabel" style="font-size:0.72rem;color:var(--text-secondary);opacity:0.75;margin:0 0 12px;"></div>
             <div id="prayerList"></div>
         </div>
 
@@ -2777,7 +2779,10 @@
                     localStorage.setItem('prayerTimes', JSON.stringify(prayerTimes));
                     renderPrayerTimes();
                     try { MqttAndroid.savePrayerTimes(JSON.stringify(prayerTimes)); } catch(e) {}
-                    showNotification('Jadwal shalat diperbarui!', 'fa-mosque');
+                    // v3.10.0: terapkan lagi offset "Geser Semua Jadwal" tersimpan ke jadwal GPS baru ini
+                    var offset = getPrayerShiftOffset();
+                    if (offset !== 0) shiftAllPrayerTimes(offset);
+                    showNotification('Jadwal shalat diperbarui!' + (offset !== 0 ? ' (offset ' + (offset>0?'+':'') + offset + ' mnt diterapkan)' : ''), 'fa-mosque');
                 }).catch(function(){ showNotification('Gagal ambil jadwal shalat', 'fa-triangle-exclamation'); });
             }, function(){ showNotification('Izin GPS ditolak', 'fa-location-dot'); });
         }
@@ -2797,6 +2802,19 @@
 
         // Kamis 02/07/2026 16:20 - v3.9.0: geser semua jadwal solat sekaligus ±N menit
         // (mis. Ashar 14:30 + 3 menit → 14:33, Maghrib 17:30 + 3 menit → 17:33, dst.)
+        // Kamis 02/07/2026 16:40 - v3.10.0: offset disimpan persisten (localStorage) & dipakai lagi
+        // otomatis tiap "Auto Lokasi" ambil jadwal GPS baru, supaya geseran tidak hilang.
+        var PRAYER_SHIFT_KEY = 'prayerShiftOffset';
+        function getPrayerShiftOffset() { return parseInt(localStorage.getItem(PRAYER_SHIFT_KEY)) || 0; }
+        function setPrayerShiftOffset(v) { localStorage.setItem(PRAYER_SHIFT_KEY, v); }
+        function renderPrayerShiftLabel() {
+            var el = document.getElementById('prayerShiftLabel');
+            if (!el) return;
+            var offset = getPrayerShiftOffset();
+            el.innerText = offset !== 0
+                ? 'Offset tersimpan: ' + (offset > 0 ? '+' : '') + offset + ' menit (otomatis dipakai lagi tiap Auto Lokasi)'
+                : '';
+        }
         function shiftAllPrayerTimes(deltaMin) {
             PRAYER_NAMES.forEach(function(n) {
                 var t = prayerTimes[n];
@@ -2815,8 +2833,10 @@
             var input = document.getElementById('prayerShiftInput');
             var delta = parseInt(input.value);
             if (isNaN(delta) || delta === 0) { showNotification('Isi jumlah menit dulu (boleh minus)', 'fa-triangle-exclamation'); return; }
+            setPrayerShiftOffset(getPrayerShiftOffset() + delta); // akumulasi — dipakai lagi tiap fetch GPS baru
             shiftAllPrayerTimes(delta);
-            showNotification('Semua jadwal solat digeser ' + (delta > 0 ? '+' : '') + delta + ' menit', 'fa-clock-rotate-left');
+            renderPrayerShiftLabel();
+            showNotification('Semua jadwal solat digeser ' + (delta > 0 ? '+' : '') + delta + ' menit (tersimpan)', 'fa-clock-rotate-left');
             input.value = '';
         });
 
@@ -2881,13 +2901,14 @@
             try { createDecorativeBubbles(); } catch (e) { }
             renderSchedules();
             renderPrayerTimes();
+            renderPrayerShiftLabel(); // v3.10.0: tampilkan offset geser jadwal yang tersimpan
             updateClock();
             updateUI();
             updateNotifBadge();
             // ponytail: panggil native Android MQTT — JS WebSocket dihapus, semua via MqttAndroid bridge
             try { if (typeof MqttAndroid !== 'undefined') MqttAndroid.connect(); } catch (e) { console.error('MqttAndroid not ready', e); }
-            // Update: Kamis 02/07/2026 16:20 - v3.9.0
-            document.getElementById('buildTimestamp').innerText = 'Kamis 02/07/2026 - v3.9.0';
+            // Update: Kamis 02/07/2026 16:40 - v3.10.0
+            document.getElementById('buildTimestamp').innerText = 'Kamis 02/07/2026 - v3.10.0';
         };
     </script>
 </body>

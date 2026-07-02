@@ -23,8 +23,9 @@ android {
     // v3.5.0: popup Auto Mode dirapikan (2 kartu batas, master toggle dihapus), modal Info & Panduan, hapus notif via ceklis
     // v3.6.0: tombol "Batal" di notif air kritis/penuh — override relay + matikan batas otomatis arah itu
     // v3.8.0: toggle on/off notifikasi, tombol "Matikan Azan" (notif+tombol volume), header notif dirapikan
-    versionCode = 23
-    versionName = "3.9.0" // Kamis 02/07/2026 16:20 - pilih semua notif, geser semua jadwal solat ±menit
+    // v3.9.0: checkbox "Pilih Semua" di popup notif, tombol geser semua jadwal solat sekaligus ±menit
+    versionCode = 24
+    versionName = "3.10.0" // Kamis 02/07/2026 16:40 - offset geser jadwal solat tersimpan persisten
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
