@@ -77,6 +77,14 @@ class BootReceiver : BroadcastReceiver() {
     }
 }
 
+// v3.8.0 (Kamis 02/07/2026 15:40): tombol "Matikan Azan" di notif solat → stop azan sekali itu.
+class AzanStopReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        val svc = Intent(context, SanyoService::class.java).apply { action = SanyoService.ACTION_STOP_AZAN }
+        ContextCompat.startForegroundService(context, svc)
+    }
+}
+
 // v3.6.0: tombol "Batal" di notif air → teruskan ke service utk override relay via MQTT.
 class RelayCancelReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {

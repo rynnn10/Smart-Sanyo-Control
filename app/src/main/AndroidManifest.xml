@@ -32,6 +32,8 @@
         <receiver android:name=".AzanAlarmReceiver" android:exported="false" />
         <!-- v3.6.0: tombol Batal di notif air (override relay dari bilah notifikasi) -->
         <receiver android:name=".RelayCancelReceiver" android:exported="false" />
+        <!-- v3.8.0: tombol "Matikan Azan" di notif solat -->
+        <receiver android:name=".AzanStopReceiver" android:exported="false" />
         <receiver android:name=".BootReceiver" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />

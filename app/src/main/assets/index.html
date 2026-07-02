@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <!-- Update: Sel 01/07/2026 [UPDATE] - v3.1.2: tambah tombol share APK di settings -->
+    <!-- Update: Kamis 02/07/2026 15:40 - v3.8.0: notif toggle, matikan azan (notif+volume), header notif rapi -->
     <title>Smart Sanyo Control</title>
     <!-- Google Fonts: Plus Jakarta Sans for a premium visual aesthetic -->
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap"
@@ -1038,6 +1038,20 @@
                     <label class="switch"><input type="checkbox" id="demoModeToggle"><span
                             class="slider"></span></label>
                 </div>
+                <!-- Kamis 02/07/2026 15:11 - v3.7.0: toggle on/off suara azan -->
+                <div class="control-row" style="margin-top:16px;">
+                    <div class="control-label-wrapper"><span class="control-title"><i class="fa-solid fa-volume-high" style="color:var(--accent-cyan);margin-right:6px;"></i>Suara Azan</span><span
+                            class="control-desc">Putar audio azan saat waktu solat</span></div>
+                    <label class="switch"><input type="checkbox" id="azanSoundToggle" checked><span
+                            class="slider"></span></label>
+                </div>
+                <!-- Kamis 02/07/2026 15:40 - v3.8.0: toggle on/off notifikasi -->
+                <div class="control-row" style="margin-top:16px;">
+                    <div class="control-label-wrapper"><span class="control-title"><i class="fa-solid fa-bell" style="color:var(--accent-cyan);margin-right:6px;"></i>Notifikasi</span><span
+                            class="control-desc">Tampilkan notifikasi air &amp; waktu solat</span></div>
+                    <label class="switch"><input type="checkbox" id="notifEnabledToggle" checked><span
+                            class="slider"></span></label>
+                </div>
                 <div class="control-row"
                     style="margin-top: 16px; align-items: flex-start; flex-direction: column; gap: 12px;">
                     <div class="control-label-wrapper"><span class="control-title">Animasi Latar</span><span
@@ -1078,15 +1092,17 @@
     <!-- Notification Center Modal -->
     <div class="code-modal" id="notifModal">
         <div class="code-container" style="max-width:400px;">
+            <!-- Kamis 02/07/2026 15:40 - v3.8.0: header cukup judul + tutup (stabil, tidak geser saat pilih) -->
             <div class="code-header">
                 <h3><i class="fa-solid fa-bell"></i> Notifikasi</h3>
-                <div style="display:flex;gap:6px;align-items:center;">
-                    <button id="deleteSelectedNotifsBtn" style="display:none;background:rgba(239,68,68,0.15);border:1px solid rgba(239,68,68,0.4);color:var(--danger-color);border-radius:8px;padding:4px 10px;font-size:0.75rem;font-weight:700;cursor:pointer;white-space:nowrap;"><i class="fa-solid fa-trash"></i> Hapus (<span id="notifSelCount">0</span>)</button>
-                    <button id="clearNotifsBtn" style="background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.3);color:var(--danger-color);border-radius:8px;padding:4px 10px;font-size:0.75rem;font-weight:700;cursor:pointer;white-space:nowrap;">Hapus Semua</button>
-                    <button class="close-btn" id="closeNotifBtn"><i class="fa-solid fa-xmark"></i></button>
-                </div>
+                <button class="close-btn" id="closeNotifBtn"><i class="fa-solid fa-xmark"></i></button>
             </div>
-            <div id="notifList" style="overflow-y:auto;max-height:calc(80vh - 60px);"></div>
+            <!-- Bilah aksi terpisah: tombol "Hapus (N)" muncul di sini, tak lagi mengganggu header -->
+            <div style="display:flex;gap:8px;align-items:center;justify-content:flex-end;padding:8px 16px;border-bottom:1px solid rgba(255,255,255,0.08);">
+                <button id="deleteSelectedNotifsBtn" style="display:none;background:rgba(239,68,68,0.15);border:1px solid rgba(239,68,68,0.4);color:var(--danger-color);border-radius:8px;padding:5px 12px;font-size:0.75rem;font-weight:700;cursor:pointer;white-space:nowrap;"><i class="fa-solid fa-trash"></i> Hapus (<span id="notifSelCount">0</span>)</button>
+                <button id="clearNotifsBtn" style="background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.3);color:var(--danger-color);border-radius:8px;padding:5px 12px;font-size:0.75rem;font-weight:700;cursor:pointer;white-space:nowrap;">Hapus Semua</button>
+            </div>
+            <div id="notifList" style="overflow-y:auto;max-height:calc(80vh - 108px);"></div>
         </div>
     </div>
 
@@ -2518,9 +2534,31 @@
             showNotification('Menyiapkan file APK...', 'fa-share-nodes');
             try { MqttAndroid.shareApp(); } catch(e) { showNotification('Share tidak tersedia di browser', 'fa-triangle-exclamation'); }
         });
-        settingsBtn.addEventListener('click', () => { demoModeToggle.checked = isDemoMode; settingsModal.classList.add('show'); });
+        // Kamis 02/07/2026 15:11 - v3.7.0: toggle suara azan (native SharedPrefs; localStorage utk web/browser)
+        const azanSoundToggle = document.getElementById('azanSoundToggle');
+        const notifEnabledToggle = document.getElementById('notifEnabledToggle');
+        function loadAzanEnabled() {
+            try { return MqttAndroid.isAzanEnabled(); }
+            catch(e) { return localStorage.getItem('azanEnabled') !== '0'; }
+        }
+        function loadNotifEnabled() {
+            try { return MqttAndroid.isNotifEnabled(); }
+            catch(e) { return localStorage.getItem('notifEnabled') !== '0'; }
+        }
+        settingsBtn.addEventListener('click', () => { demoModeToggle.checked = isDemoMode; azanSoundToggle.checked = loadAzanEnabled(); notifEnabledToggle.checked = loadNotifEnabled(); settingsModal.classList.add('show'); });
         closeSettingsBtn.addEventListener('click', () => settingsModal.classList.remove('show'));
         demoModeToggle.addEventListener('change', (e) => { isDemoMode = e.target.checked; updateUI(); showNotification(isDemoMode ? 'Mode Demo diaktifkan' : 'Mode Asli aktif. Panel pengujian disembunyikan.', 'fa-sliders'); });
+        azanSoundToggle.addEventListener('change', (e) => {
+            const on = e.target.checked;
+            try { MqttAndroid.setAzanEnabled(on); } catch(err) { localStorage.setItem('azanEnabled', on ? '1' : '0'); }
+            showNotification(on ? 'Suara azan DIAKTIFKAN' : 'Suara azan DIMATIKAN (buzzer tetap bunyi)', 'fa-volume-' + (on ? 'high' : 'xmark'));
+        });
+        // Kamis 02/07/2026 15:40 - v3.8.0: toggle on/off notifikasi (riwayat in-app tetap tersimpan)
+        notifEnabledToggle.addEventListener('change', (e) => {
+            const on = e.target.checked;
+            try { MqttAndroid.setNotifEnabled(on); } catch(err) { localStorage.setItem('notifEnabled', on ? '1' : '0'); }
+            showNotification(on ? 'Notifikasi DIAKTIFKAN' : 'Notifikasi DIMATIKAN', 'fa-bell' + (on ? '' : '-slash'));
+        });
         showCodeBtn.addEventListener('click', () => codeModal.classList.add('show'));
         closeCodeBtn.addEventListener('click', () => codeModal.classList.remove('show'));
 
@@ -2801,8 +2839,8 @@
             updateNotifBadge();
             // ponytail: panggil native Android MQTT — JS WebSocket dihapus, semua via MqttAndroid bridge
             try { if (typeof MqttAndroid !== 'undefined') MqttAndroid.connect(); } catch (e) { console.error('MqttAndroid not ready', e); }
-            // Update: Rab 01/07/2026 - v3.5.0
-            document.getElementById('buildTimestamp').innerText = 'Rab 01/07/2026 - v3.6.0';
+            // Update: Kamis 02/07/2026 15:40 - v3.8.0
+            document.getElementById('buildTimestamp').innerText = 'Kamis 02/07/2026 - v3.8.0';
         };
     </script>
 </body>

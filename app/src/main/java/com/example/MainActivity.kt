@@ -298,6 +298,30 @@ class MainActivity : ComponentActivity() {
             } catch (_: Exception) {}
         }
 
+        // Kamis 02/07/2026 15:11 - v3.7.0: toggle on/off suara azan (dibaca SanyoService.playAdzan)
+        @JavascriptInterface
+        fun setAzanEnabled(enabled: Boolean) {
+            getSharedPreferences(SanyoService.PREF_PRAYER, MODE_PRIVATE)
+                .edit().putBoolean(SanyoService.KEY_AZAN_ENABLED, enabled).apply()
+        }
+
+        @JavascriptInterface
+        fun isAzanEnabled(): Boolean =
+            getSharedPreferences(SanyoService.PREF_PRAYER, MODE_PRIVATE)
+                .getBoolean(SanyoService.KEY_AZAN_ENABLED, true)
+
+        // Kamis 02/07/2026 15:40 - v3.8.0: toggle on/off notifikasi (dibaca SanyoService.notify)
+        @JavascriptInterface
+        fun setNotifEnabled(enabled: Boolean) {
+            getSharedPreferences(SanyoService.PREF_PRAYER, MODE_PRIVATE)
+                .edit().putBoolean(SanyoService.KEY_NOTIF_ENABLED, enabled).apply()
+        }
+
+        @JavascriptInterface
+        fun isNotifEnabled(): Boolean =
+            getSharedPreferences(SanyoService.PREF_PRAYER, MODE_PRIVATE)
+                .getBoolean(SanyoService.KEY_NOTIF_ENABLED, true)
+
         @JavascriptInterface
         fun disconnect() { mqttBridge?.disconnect() }
 
