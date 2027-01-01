@@ -405,7 +405,7 @@ Miringkan HP ke kiri/kanan → permukaan air di dashboard akan ikut miring mengi
 
 ---
 
-## Struktur Project
+## Struktur Project/mode
 
 ```
 Smart-Sanyo-Control/            ← Repo ini (app Android + web)

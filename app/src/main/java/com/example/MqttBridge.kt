@@ -141,6 +141,15 @@ class MqttBridge(private val onMessageCallback: (String) -> Unit) {
         }
     }
 
+    // v3.18.0: TIMER_/MAXRUN_ hanya boleh dikirim ke firmware >= 2.11.0 (dijaga di index.html)
+    fun publishControl(payload: String) {
+        try {
+            client?.publish(TOPIC_CONTROL, MqttMessage(payload.toByteArray()).apply { qos = 1 })
+        } catch (e: Exception) {
+            Log.e(TAG, "MQTT send error: ${e.message}")
+        }
+    }
+
     fun sendBuzzer(count: Int) {
         try {
             val msg = MqttMessage("BUZZER_$count".toByteArray()).apply { qos = 0 }

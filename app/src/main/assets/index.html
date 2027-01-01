@@ -4,16 +4,17 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <!-- Update: Kamis 02/07/2026 16:40 - v3.10.0: offset geser jadwal solat tersimpan persisten -->
+    <!-- Update: Sabtu 11/07/2026 - v3.16.0: tombol volume matikan azan di background/layar
+         terkunci via Accessibility Service (opsional, aktifkan di Pengaturan > Aksesibilitas) -->
     <title>Smart Sanyo Control</title>
     <!-- Google Fonts: Plus Jakarta Sans for a premium visual aesthetic -->
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap"
-        rel="stylesheet">
+    <link href="vendor/jakarta.css" rel="stylesheet">
     <!-- FontAwesome for high-quality symbols -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/paho-mqtt/1.1.0/paho-mqtt.min.js"></script>
+    <link rel="stylesheet" href="vendor/fa.css">
+    <script src="vendor/three.min.js"></script>
     <script src="config.js"></script>
+    <script src="demo.js"></script>
+    <script src="riwayat.js"></script>
 
     <style>
         :root {
@@ -49,6 +50,12 @@
             --accent-cyan: #a855f7; --accent-blue: #8b5cf6; --accent-purple: #7c3aed;
             --success-color: #c084fc; --glass-border-focused: rgba(168,85,247,0.35);
             --primary-glow: radial-gradient(circle, rgba(168,85,247,0.15) 0%, rgba(139,92,246,0) 70%);
+        }
+        /* Jumat 10/07/2026 - v3.13.0: bar indeterminate popup OTA — bukan progres byte
+           asli (MQTT diam total selama ESP unduh+flash), cuma penanda visual "sedang jalan". */
+        @keyframes otaIndeterminate {
+            0%   { transform: translateX(-100%); }
+            100% { transform: translateX(250%); }
         }
         /* ─── SPLASH EFEK AIR TUMPAH ────────────── */
         @keyframes splashDrop {
@@ -205,6 +212,18 @@
             display: flex;
             justify-content: center;
             align-items: center;
+            transition: border-color 0.4s, box-shadow 0.4s;
+        }
+
+        /* Jumat 10/07/2026 - v3.14.0: alat offline/sensor lepas — cincin abu berdenyut pelan,
+           beda jelas dari border cyan normal, tanpa air palsu ikut "hidup" di baliknya. */
+        .water-container.data-unknown {
+            border-color: rgba(148, 163, 184, 0.25);
+            animation: waterUnknownPulse 2.2s ease-in-out infinite;
+        }
+        @keyframes waterUnknownPulse {
+            0%, 100% { box-shadow: 0 0 18px rgba(148, 163, 184, 0.12), inset 0 0 20px rgba(0, 0, 0, 0.6); }
+            50%      { box-shadow: 0 0 18px rgba(148, 163, 184, 0.32), inset 0 0 20px rgba(0, 0, 0, 0.6); }
         }
 
 
@@ -875,17 +894,208 @@
                 opacity: 0;
             }
         }
+
+        /* ─── v3.17.0: tombol & popup seragam ───── */
+        .btn, .btn-sm { display:inline-flex; align-items:center; justify-content:center; gap:8px; cursor:pointer; font-weight:700; white-space:nowrap;
+            background:rgba(0,242,254,0.1); border:1px solid rgba(0,242,254,0.3); color:var(--accent-cyan); transition:transform .12s, filter .2s; }
+        .btn { width:100%; min-height:48px; padding:12px 16px; border-radius:14px; font-size:0.9rem; }
+        .btn-sm { min-height:34px; padding:6px 14px; border-radius:10px; font-size:0.76rem; }
+        button:active { transform:scale(0.96); filter:brightness(1.2); }
+        .btn-ghost { background:rgba(255,255,255,0.07); border-color:rgba(255,255,255,0.14); color:var(--text-primary); }
+        .btn-success { background:rgba(16,185,129,0.1); border-color:rgba(16,185,129,0.3); color:var(--success-color); }
+        .btn-purple { background:rgba(139,92,246,0.12); border-color:rgba(139,92,246,0.35); color:#c4b5fd; }
+        .btn-danger { background:rgba(239,68,68,0.12); border-color:rgba(239,68,68,0.35); color:#fca5a5; }
+        .btn-solid-cyan { background:linear-gradient(135deg,var(--accent-cyan),var(--accent-blue)); border:none; color:#04121f; }
+        .btn-solid-purple { background:linear-gradient(135deg,#8b5cf6,#6d28d9); border:none; color:#fff; }
+        .btn-solid-danger { background:linear-gradient(135deg,#f87171,#dc2626); border:none; color:#fff; }
+
+        .code-modal { padding:16px; background:rgba(2,6,16,0.7); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); }
+        .code-modal.show { animation:popFade .2s ease; }
+        .code-modal.show .code-container { animation:popUp .28s cubic-bezier(0.2,0.9,0.3,1.25); }
+        @keyframes popFade { from { opacity:0; } }
+        @keyframes popUp { from { opacity:0; transform:translateY(24px) scale(0.94); } }
+        .code-container { border-radius:24px; border-color:var(--glass-border-focused); background:linear-gradient(180deg,#16213a,#0c1322); }
+        .code-header { padding:14px 14px 14px 20px; gap:12px; background:linear-gradient(135deg,rgba(0,242,254,0.12),transparent); }
+        .code-header h3 { font-size:1rem; color:var(--text-primary); display:flex; align-items:center; gap:10px; }
+        .code-header h3 i { color:var(--accent-cyan); }
+        .close-btn { width:36px; height:36px; flex-shrink:0; border-radius:50%; background:rgba(255,255,255,0.08); font-size:1rem; }
+        .popup-icon { width:72px; height:72px; margin:0 auto 16px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:1.8rem; }
+        .popup-icon.purple { background:rgba(139,92,246,0.15); color:#c4b5fd; box-shadow:0 0 0 8px rgba(139,92,246,0.06); }
+        .popup-icon.danger { background:rgba(239,68,68,0.15); color:#fca5a5; box-shadow:0 0 0 8px rgba(239,68,68,0.06); }
+
+        .toast-container { border-radius:999px; border-color:var(--glass-border-focused); z-index:3000; line-height:1.4; }
+        .section-label { margin:22px 0 12px; font-size:0.68rem; font-weight:800; letter-spacing:1.5px; text-transform:uppercase; color:var(--text-secondary); }
+        .section-label + .control-row { margin-top:0 !important; }
+        .control-row { gap:12px; }
+        .control-desc { line-height:1.45; }
+        .timer-row { display:flex; align-items:center; gap:6px; width:100%; }
+        .timer-row > span { font-size:0.75rem; font-weight:700; color:var(--text-secondary); white-space:nowrap; margin-right:2px; }
+        .timer-row .btn-sm { flex:1; padding:6px 0; }
+        .timer-row.off { opacity:0.45; }
+        #timerNote:empty { display:none; }
+        .stat-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+        .stat-grid div { background:rgba(255,255,255,0.05); border-radius:14px; padding:14px; text-align:center; }
+        .stat-grid b { display:block; font-size:1.2rem; color:var(--accent-cyan); }
+        .stat-grid span { font-size:0.7rem; color:var(--text-secondary); }
+        .chart { width:100%; height:120px; background:rgba(255,255,255,0.03); border-radius:12px; }
+        .chart polyline { fill:none; stroke:var(--accent-cyan); stroke-width:2; vector-effect:non-scaling-stroke; stroke-linejoin:round; }
+        .chart .grid { stroke:rgba(255,255,255,0.08); stroke-width:1; vector-effect:non-scaling-stroke; }
+        .chart-axis { display:flex; justify-content:space-between; font-size:0.65rem; color:var(--text-secondary); margin-top:4px; }
+        .logo { width:42px; height:42px; flex-shrink:0; }
+        .empty-note { text-align:center; padding:18px; font-size:0.8rem; color:var(--text-secondary); }
+        .empty-note i { display:block; font-size:1.4rem; margin-bottom:8px; opacity:0.5; }
+        .dev-panel { border-color:#f59e0b; background:rgba(245,158,11,0.07); display:flex; flex-direction:column; gap:12px; }
+        .dev-panel .dev-title { color:#fbbf24; margin:0; }
+        .dev-note { font-size:0.78rem; color:var(--text-secondary); text-align:center; line-height:1.5; }
+        .dev-label { font-size:0.8rem; font-weight:600; }
+        .dev-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+        .dev-grid .dev-btn { min-height:40px; }
+
+        /* ─── v3.19.0: tab bawah & beranda ringkas ── */
+        body { padding-bottom:92px; }
+        .dashboard { gap:12px; padding-bottom:0; }
+        .tab { display:none; flex-direction:column; gap:12px; }
+        .tab.active { display:flex; animation:popFade .2s ease; }
+        .glass-card { padding:16px; border-radius:20px; }
+        .header { padding:14px 16px !important; gap:10px !important; }
+        .header h1 { font-size:1.15rem !important; }
+        #realtimeClock { margin-top:0; padding:6px 0 0; }
+        #clockTime { font-size:0.9rem; }
+        .visualizer-card { gap:10px; padding:14px; }
+        .water-container { width:150px; height:150px; }
+        .water-level-text { font-size:2rem; }
+        .manual-btn { padding:14px; }
+        .bottom-nav { position:fixed; left:0; right:0; bottom:0; z-index:1500; display:flex; padding:6px 8px 10px;
+            background:rgba(10,15,28,0.94); border-top:1px solid var(--glass-border); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); }
+        .bottom-nav button { flex:1; display:flex; flex-direction:column; align-items:center; gap:4px; padding:8px 0; border:none; border-radius:14px;
+            background:transparent; color:var(--text-secondary); font-size:0.68rem; font-weight:700; cursor:pointer; }
+        .bottom-nav button i { font-size:1.15rem; }
+        .bottom-nav button.active { color:var(--accent-cyan); background:rgba(0,242,254,0.1); }
+
+        /* ─── v3.21.0: kartu salat berikutnya ───── */
+        .prayer-hero { position:relative; overflow:hidden; border-radius:18px; padding:16px; margin-bottom:12px; color:#fff;
+            background:linear-gradient(135deg,#0f766e,#1e3a8a 60%,#312e81); }
+        .prayer-hero > i { position:absolute; right:-8px; top:-6px; font-size:5.5rem; opacity:.16; }
+        .prayer-hero small { display:block; font-size:.68rem; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; opacity:.8; }
+        .prayer-hero .ph-main { display:flex; align-items:baseline; justify-content:space-between; gap:8px; margin:4px 0 2px; }
+        .prayer-hero b { font-size:1.7rem; font-weight:800; }
+        .prayer-hero .ph-time { font-size:2.1rem; font-weight:800; font-variant-numeric:tabular-nums; }
+        .prayer-hero .ph-left { font-size:.8rem; opacity:.9; }
+        .prayer-hero .ph-bar { height:6px; border-radius:6px; background:rgba(255,255,255,.2); margin-top:10px; overflow:hidden; }
+        .prayer-hero .ph-bar span { display:block; height:100%; border-radius:6px; background:#fde68a; }
+        .prayer-row .prayer-name i { width:22px; color:var(--accent-cyan); }
+        .prayer-row.lewat { opacity:.5; }
+        .prayer-row.next { background:rgba(0,242,254,.09); border-radius:12px; padding-left:10px; padding-right:10px; border-bottom-color:transparent; }
+
+        /* ─── v3.21.0: riwayat satu layar penuh ─── */
+        body:has(#historyModal.active) .header { display:none !important; }
+        #historyModal > .glass-card { display:flex; flex-direction:column; min-height:calc(100dvh - 118px); }
+        #historyBody { flex:1; display:flex; flex-direction:column; }
+        #historyBody .chart { height:100%; min-height:0; }
+        #historyBody .chart-wrap { display:flex; gap:6px; flex:1 0 240px; }
+        #historyBody .chart-wrap .chart { flex:1; }
+        .chart-y { display:flex; flex-direction:column; justify-content:space-between; font-size:.65rem; color:var(--text-secondary); text-align:right; }
+        .chart .area { fill:var(--accent-cyan); opacity:.18; stroke:none; }
+
+        /* ─── v3.21.0: tema kartun ──────────────── */
+        body[data-theme="ninja"] { --accent-cyan:#ff8a1f; --accent-blue:#ffb347; --accent-purple:#e2453c; --success-color:#ffb347;
+            --glass-border:rgba(255,138,31,.22); --glass-border-focused:rgba(255,138,31,.5); --glass-bg:rgba(28,24,24,.88);
+            background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' fill='%23ff8a1f' fill-opacity='.09'%3E%3Cpath d='M30 12l5 13 13 5-13 5-5 13-5-13-13-5 13-5zM92 70l4 10 10 4-10 4-4 10-4-10-10-4 10-4z'/%3E%3Cpath d='M84 18q14-2 18 10-14 2-18-10zM18 88q2-14 14-16 0 14-14 16z'/%3E%3C/svg%3E"), #141110; }
+        [data-theme="ninja"] .bg-anim-container { display:none; }
+        [data-theme="ninja"] .prayer-hero { background:linear-gradient(135deg,#c2410c,#7c2d12 55%,#1c1917); }
+        [data-theme="ninja"] .glass-card { border-width:2px; }
+        /* maskot ninja gambar sendiri */
+        [data-theme="ninja"] .prayer-hero > i { display:none; }
+        [data-theme="ninja"] .prayer-hero::after { content:""; position:absolute; right:10px; top:2px; width:42px; height:42px;
+            background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='30' r='22' fill='%23111'/%3E%3Crect x='14' y='22' width='36' height='14' rx='7' fill='%23ffd9b8'/%3E%3Cpath d='M21 29q4 4 8 0M35 29q4 4 8 0' stroke='%23111' stroke-width='2.5' fill='none'/%3E%3Cpath d='M12 46q20 10 40 0l4 8q-24 12-48 0zM50 48l12 4-6 8z' fill='%23ff8a1f'/%3E%3Cpath d='M50 6h9l-9 9h9' stroke='%23fff' stroke-width='2.5' fill='none'/%3E%3C/svg%3E") no-repeat center/contain; }
+        body.pompa-on[data-theme="ninja"] .prayer-hero::after { background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='30' r='22' fill='%23111'/%3E%3Crect x='14' y='22' width='36' height='14' rx='7' fill='%23ffd9b8'/%3E%3Ccircle cx='25' cy='29' r='3' fill='%23111'/%3E%3Ccircle cx='39' cy='29' r='3' fill='%23111'/%3E%3Cpath d='M12 46q20 10 40 0l4 8q-24 12-48 0zM50 48l12 4-6 8z' fill='%23ff8a1f'/%3E%3C/svg%3E"); }
+        /* gaya dari web profil: terang, garis tebal, bayangan padat */
+        body[data-theme="light"][data-style="shonen"] { --accent-cyan:#b83700; --accent-blue:#d94a00; --line:#141414; --card-shadow:5px 5px 0 #141414;
+            background:repeating-conic-gradient(from 0deg at 50% -10%, rgba(255,184,0,.22) 0deg 5deg, transparent 5deg 11deg) fixed, #fff7e8; }
+        body[data-theme="light"][data-style="retro"] { --accent-cyan:#2563eb; --accent-blue:#1d4ed8; --line:#1a1a1a; --card-shadow:6px 6px 0 #1a1a1a;
+            background:radial-gradient(rgba(26,26,26,.12) 1.6px, transparent 2px) 0 0/18px 18px fixed, #fffbe6; }
+        body[data-theme="light"][data-style="desa"] { --accent-cyan:#3e6b4f; --accent-blue:#2f5740; --line:#c5ccb6; --card-shadow:0 10px 30px rgba(46,48,40,.1); --glass-bg:#fcf9f2;
+            background:radial-gradient(60% 40% at 15% 0%, rgba(91,146,196,.25), transparent) fixed, radial-gradient(70% 45% at 90% 100%, rgba(62,107,79,.22), transparent) fixed, #f5f1e6; }
+        body[data-style] .glass-card { border:2px solid var(--line); box-shadow:var(--card-shadow); }
+        body[data-style="shonen"] .prayer-hero { background:#ff4d00; color:#141414; border:3px solid #141414; }
+        body[data-style="retro"] .prayer-hero { background:#facc15; color:#141414; border:3px solid #141414; }
+        body[data-style="desa"] .prayer-hero { background:linear-gradient(135deg,#3e6b4f,#5b92c4); }
+        body[data-style="shonen"] .prayer-hero .ph-bar span, body[data-style="retro"] .prayer-hero .ph-bar span { background:#141414; }
+
+        /* ─── TEMA TERANG ───────────────────────── */
+        body[data-theme="light"] { --text-primary:#0f172a; --text-secondary:#475569; --glass-bg:#ffffff; --glass-border:rgba(15,23,42,0.12);
+            --accent-cyan:#0369a1; --accent-blue:#2563eb; --accent-purple:#6d28d9; --success-color:#047857; --glass-border-focused:rgba(3,105,161,0.3);
+            background:#eef2f7; }
+        [data-theme="light"] .bg-anim-container { display:none; }
+        [data-theme="light"] .glass-card { box-shadow:0 4px 16px rgba(15,23,42,0.08); }
+        [data-theme="light"] .header h1 { background:none; -webkit-text-fill-color:var(--text-primary); }
+        [data-theme="light"] .bottom-nav, [data-theme="light"] .toast-container { background:#ffffff; }
+        [data-theme="light"] .code-container { background:#ffffff; }
+        [data-theme="light"] input, [data-theme="light"] select, [data-theme="light"] option { color:#0f172a !important; background-color:#f1f5f9 !important; }
+        [data-theme="light"] input[type=range], [data-theme="light"] input[type=checkbox] { background-color:transparent !important; }
+        [data-theme="light"] .switch .slider { background-color:#cbd5e1; }
+        [data-theme="light"] input:checked + .slider { background-color:#bae6fd; }
+        [data-theme="light"] .btn-ghost, [data-theme="light"] .dev-btn, [data-theme="light"] .theme-btn, [data-theme="light"] .manual-btn,
+        [data-theme="light"] .close-btn, [data-theme="light"] .stat-grid div, [data-theme="light"] .day-chip, [data-theme="light"] .schedule-item { background:#f1f5f9; border-color:rgba(15,23,42,0.12); color:#0f172a; }
+        [data-theme="light"] .manual-btn.active { background:#bae6fd; border-color:#0369a1; }
+        [data-theme="light"] .btn-purple { color:#6d28d9; }
+        [data-theme="light"] .btn-danger { color:#b91c1c; }
+        [data-theme="light"] .water-container { background:#0f172a; }
+        [data-theme="light"] .header div:has(> #connBadge) { background:#f1f5f9 !important; }
+        [data-theme="light"] .water-level-text span, [data-theme="light"] .water-level-text i { color:#e2e8f0 !important; }
+        [data-theme="light"] .prayer-row, [data-theme="light"] .notif-item, [data-theme="light"] .code-header { border-bottom-color:rgba(15,23,42,0.08); }
+        /* ─── v3.22.0: huruf mengikuti tema kartun (seperti web profil) ─── */
+        @font-face { font-family:'Bangers'; src:url('vendor/bangers.woff2') format('woff2'); font-display:swap; }
+        @font-face { font-family:'Fredoka'; font-weight:600; src:url('vendor/fredoka.woff2') format('woff2'); font-display:swap; }
+        @font-face { font-family:'Fraunces'; font-weight:600; src:url('vendor/fraunces.woff2') format('woff2'); font-display:swap; }
+        body[data-theme="ninja"], body[data-style="shonen"] { --font-judul:'Bangers'; }
+        body[data-style="retro"] { --font-judul:'Fredoka'; }
+        body[data-style="desa"] { --font-judul:'Fraunces'; }
+        body:is([data-theme="ninja"],[data-style]) :is(.header h1,.scheduler-title,.control-title,.section-label,.btn,.theme-btn,.bottom-nav button,.code-header h3,.prayer-hero b,.prayer-hero .ph-time,.prayer-name,.toast-container b) {
+            font-family:var(--font-judul), 'Plus Jakarta Sans', sans-serif !important; letter-spacing:.4px; }
+
+        /* ─── v3.22.0: tema terpilih selalu terlihat ─── */
+        body .theme-btn.active { background:var(--accent-cyan) !important; color:#04121f !important; border:2px solid var(--accent-cyan) !important; }
+        body .theme-btn.active::before { content:"✓ "; }
+        body[data-theme="light"] .theme-btn.active { color:#fff !important; }
+
+        /* ─── v3.22.0: info dari atas ─── */
+        .toast-container { top:14px; justify-content:flex-start; text-align:left; gap:12px; padding:12px 14px; border-radius:18px; overflow:hidden;
+            --nada:var(--accent-cyan); border:1px solid var(--nada); background:rgba(13,20,36,0.97); }
+        .toast-container.bahaya { --nada:var(--danger-color); }
+        .toast-container.sukses { --nada:var(--success-color); }
+        .toast-container i { flex-shrink:0; width:40px; height:40px; border-radius:13px; display:flex; align-items:center; justify-content:center;
+            font-size:1.1rem; color:#04121f; background:var(--nada); }
+        .toast-container b { display:block; font-size:0.68rem; letter-spacing:1px; text-transform:uppercase; color:var(--nada); }
+        .toast-container::after { content:""; position:absolute; left:0; bottom:0; height:3px; width:100%; background:var(--nada); transform-origin:left; }
+        .toast-container.show::after { animation:toastSisa 2.5s linear forwards; }
+        @keyframes toastSisa { to { transform:scaleX(0); } }
+
+        .notif-jenis summary { cursor:pointer; font-size:0.78rem; font-weight:700; color:var(--accent-cyan); padding:12px 0 2px; }
+        .notif-jenis .control-row { margin-top:10px; padding-left:6px; }
+
+        /* ─── v3.22.0: riwayat ─── */
+        .rentang { display:flex; gap:8px; margin-bottom:8px; }
+        .rentang button { flex:1; }
+        .minggu { display:flex; align-items:flex-end; gap:8px; height:110px; margin-bottom:4px; }
+        .minggu div { flex:1; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; gap:3px; height:100%; font-size:0.62rem; color:var(--text-secondary); }
+        .minggu span { display:block; width:100%; border-radius:6px 6px 0 0; background:var(--accent-cyan); }
+        .biaya-form { display:flex; gap:8px; margin-top:8px; }
+        .biaya-form label { flex:1; font-size:0.68rem; color:var(--text-secondary); }
+        .biaya-form input { width:100%; margin-top:3px; padding:8px 10px; border-radius:10px; border:1px solid var(--glass-border); background:rgba(255,255,255,0.05); color:var(--text-primary); }
+
     </style>
 </head>
 
 <body>
 
     <div id="loading-screen"
-        style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: #ffffff; z-index: 9999; display: flex; flex-direction: column; justify-content: center; align-items: center;">
+        style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: #05070f; z-index: 9999; display: flex; flex-direction: column; justify-content: center; align-items: center;">
+        <img src="logo.png" alt="Smart Sanyo" style="width:176px;height:176px;margin-bottom:28px;">
         <div
-            style="border: 4px solid #f3f3f3; border-top: 4px solid #3b82f6; border-radius: 50%; width: 40px; height: 40px; animation: spin 1s linear infinite;">
+            style="border: 4px solid #1e293b; border-top: 4px solid #00f2fe; border-radius: 50%; width: 40px; height: 40px; animation: spin 1s linear infinite;">
         </div>
-        <h3 style="margin-top: 15px; font-family: sans-serif; color: #3b82f6;">Memuat Sanyo...</h3>
+        <h3 style="margin-top: 15px; font-family: sans-serif; color: #94a3b8;">Memuat...</h3>
         <style>
             @keyframes spin {
                 0% {
@@ -907,13 +1117,14 @@
     <div class="decorations" id="decorations"></div>
 
     <div class="dashboard">
+        <section class="tab active" id="tab-home">
         <!-- Header -->
         <div class="glass-card header"
             style="flex-direction: column; align-items: stretch; gap: 14px; padding: 18px 20px;">
             <div style="display: flex; justify-content: space-between; align-items: center;">
                 <h1
                     style="margin: 0; line-height: 1.1; display: flex; align-items: center; gap: 10px; font-size: 1.3rem;">
-                    <i class="fa-solid fa-droplet" style="-webkit-text-fill-color: var(--accent-cyan);"></i> Smart Sanyo
+                    <img src="logo-kecil.png" alt="" class="logo"> Smart Sanyo
                     Control
                 </h1>
                 <div style="display:flex;align-items:center;gap:8px;">
@@ -921,9 +1132,6 @@
                         <i class="fa-solid fa-bell"></i>
                         <span id="notifBadge" class="notif-badge" style="display:none;">0</span>
                     </button>
-                    <button id="settingsBtn"
-                        style="background:transparent; border:none; color:var(--text-secondary); font-size:1.3rem; cursor:pointer; outline:none; transition: color 0.3s; padding: 0; margin-top: 2px;"><i
-                            class="fa-solid fa-gear"></i></button>
                 </div>
             </div>
             <div
@@ -946,11 +1154,25 @@
             </div>
         </div>
 
+        <!-- Panel Uji Coba (hanya tampil di Mode Uji Coba) -->
+        <div class="dev-panel" id="devPanel" style="display:none;">
+            <div class="dev-title"><i class="fa-solid fa-flask"></i> Mode Uji Coba</div>
+            <p class="dev-note">Alat tiruan. Semua tombol bisa dicoba, pompa asli tidak disentuh.</p>
+            <label class="dev-label">Atur ketinggian air<input type="range" class="dev-slider" id="waterLevelSlider" min="0" max="100" value="45"></label>
+            <div class="dev-grid">
+                <button class="dev-btn" id="toggleConnBtn"><i class="fa-solid fa-plug"></i> Putus / sambung</button>
+                <button class="dev-btn" id="demoSensorBtn"><i class="fa-solid fa-ruler"></i> Sensor lepas / pasang</button>
+                <button class="dev-btn" id="demoPrayerBtn"><i class="fa-solid fa-mosque"></i> Waktu salat</button>
+                <button class="dev-btn" id="showCodeBtn"><i class="fa-solid fa-microchip"></i> Kode ESP</button>
+            </div>
+            <button class="btn btn-danger" id="exitDemoBtn" type="button"><i class="fa-solid fa-right-from-bracket"></i> Keluar uji coba</button>
+        </div>
+
         <!-- Water Level Circle -->
         <div class="glass-card visualizer-card">
             <div class="visualizer-title"><i class="fa-solid fa-water"></i> Ketinggian Air</div>
-            <div class="water-container">
-                <canvas id="waterCanvas" width="170" height="170" style="position:absolute;top:0;left:0;"></canvas>
+            <div class="water-container" id="waterContainer">
+                <canvas id="waterCanvas" width="150" height="150" style="position:absolute;top:0;left:0;"></canvas>
                 <div class="water-level-text" id="waterLevelVal">75%<span>Isi Tangki</span></div>
             </div>
         </div>
@@ -960,13 +1182,22 @@
             <div style="display:flex; align-items:center; justify-content:space-between; width:100%;">
                 <div class="status-info">
                     <div class="status-icon-wrapper" id="pumpIconWrapper"><i class="fa-solid fa-soap"></i></div>
-                    <div class="status-text-container"><span class="status-text-label">Sanyo Status</span><span
-                            class="status-value" id="pumpLabelText">OFFLINE MODE</span></div>
+                    <div class="status-text-container"><span class="status-text-label">Status Pompa</span><span
+                            class="status-value" id="pumpLabelText">Menunggu alat</span></div>
                 </div>
                 <span class="badge badge-off" id="pumpStatusBadge">OFF</span>
             </div>
             <button class="manual-btn" id="manualPumpBtn" style="margin:0; width:100%;"><i class="fa-solid fa-power-off"></i><span
-                    id="manualPumpBtnLabel">Nyalakan Saklar</span></button>
+                    id="manualPumpBtnLabel">Nyalakan Pompa</span></button>
+            <div class="timer-row" id="timerRow">
+                <span><i class="fa-solid fa-stopwatch"></i> Nyala</span>
+                <button type="button" class="btn-sm" data-timer="5">5 mnt</button>
+                <button type="button" class="btn-sm" data-timer="15">15 mnt</button>
+                <button type="button" class="btn-sm" data-timer="30">30 mnt</button>
+                <button type="button" class="btn-sm" data-timer="60">60 mnt</button>
+            </div>
+            <div class="dev-note" id="etaText"></div>
+            <div class="dev-note" id="timerNote"></div>
         </div>
 
         <!-- Auto Mode Button (opens modal) -->
@@ -981,12 +1212,15 @@
             </div>
         </div>
 
+        </section>
+
+        <section class="tab" id="tab-jadwal">
         <!-- Scheduling -->
         <div class="glass-card scheduler-card">
             <div class="scheduler-header">
                 <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                    <div class="scheduler-title"><i class="fa-regular fa-clock"></i> Penjadwalan Sanyo</div>
-                    <span id="espSchedBadge" style="font-size:0.62rem; padding:2px 8px; border-radius:10px; background:rgba(100,116,139,0.15); color:var(--text-secondary); border:1px solid rgba(255,255,255,0.1);">ESP: -</span>
+                    <div class="scheduler-title"><i class="fa-regular fa-clock"></i> Jadwal Pompa</div>
+                    <span id="espSchedBadge" style="font-size:0.62rem; padding:2px 8px; border-radius:10px; background:rgba(100,116,139,0.15); color:var(--text-secondary); border:1px solid rgba(255,255,255,0.1);">Alat: -</span>
                 </div>
                 <label class="switch"><input type="checkbox" id="schedToggle"><span class="slider"></span></label>
             </div>
@@ -998,79 +1232,85 @@
         <!-- Jadwal Solat -->
         <div class="glass-card scheduler-card">
             <div class="scheduler-header">
-                <div class="scheduler-title"><i class="fa-solid fa-mosque"></i> Jadwal Shalat</div>
-                <button id="fetchPrayerBtn" style="background:rgba(0,242,254,0.1); border:1px solid rgba(0,242,254,0.3); color:var(--accent-cyan); border-radius:10px; padding:6px 12px; font-size:0.75rem; font-weight:700; cursor:pointer; white-space:nowrap;"><i class="fa-solid fa-location-dot"></i> Auto Lokasi</button>
+                <div class="scheduler-title"><i class="fa-solid fa-mosque"></i> Jadwal Salat</div>
+                <button id="fetchPrayerBtn" type="button" class="btn-sm"><i class="fa-solid fa-location-dot"></i> Auto Lokasi</button>
             </div>
             <!-- Kamis 02/07/2026 16:20 - v3.9.0: geser semua jadwal solat sekaligus (mis. +3 menit dari semua) -->
+            <!-- Jumat 10/07/2026 - v3.12.0: kolom ini sekarang selalu terisi offset TERSIMPAN
+                 (bukan kolom delta kosong) — ubah angkanya lalu Simpan utk atur ke nilai baru. -->
             <div style="display:flex;align-items:center;gap:8px;margin:0 0 4px;flex-wrap:wrap;">
-                <input type="number" id="prayerShiftInput" placeholder="±menit" title="Positif = lebih lambat, negatif = lebih cepat"
+                <input type="number" id="prayerShiftInput" placeholder="± menit" title="Offset total menit (positif = lebih lambat, negatif = lebih cepat)"
                     style="width:80px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);color:white;font-size:0.85rem;outline:none;">
-                <button id="applyPrayerShiftBtn" style="background:rgba(139,92,246,0.1);border:1px solid rgba(139,92,246,0.3);color:var(--accent-purple);border-radius:10px;padding:8px 12px;font-size:0.75rem;font-weight:700;cursor:pointer;white-space:nowrap;"><i class="fa-solid fa-clock-rotate-left"></i> Geser Semua Jadwal</button>
+                <button id="applyPrayerShiftBtn" type="button" class="btn-sm btn-purple"><i class="fa-solid fa-clock-rotate-left"></i> Geser Jadwal</button>
             </div>
             <!-- v3.10.0: offset yang tersimpan & otomatis diterapkan lagi tiap "Auto Lokasi" -->
             <div id="prayerShiftLabel" style="font-size:0.72rem;color:var(--text-secondary);opacity:0.75;margin:0 0 12px;"></div>
+            <div id="prayerHero"></div>
             <div id="prayerList"></div>
         </div>
 
-        <!-- Dev Panel -->
-        <div class="dev-panel" id="devPanel">
-            <div class="dev-title"><i class="fa-solid fa-sliders"></i> Panel Pengujian Integrasi</div>
-            <div class="dev-row"><span>Konektivitas ESP8266:</span><button class="dev-btn" id="toggleConnBtn">Toggle
-                    Online/Offline</button></div>
-            <div class="dev-row"><span>Kode IDE ESP8266:</span><button class="dev-btn" id="showCodeBtn"><i
-                        class="fa-solid fa-microchip"></i> Lihat</button></div>
-            <div class="dev-row"><span>Ketinggian Air (API):</span><input type="range" class="dev-slider"
-                    id="waterLevelSlider" min="0" max="100" value="75"></div>
-        </div>
 
-        <div class="footer">Dibuat oleh Riyan &copy; 2026<br><span
-                style="font-size: 0.65rem; opacity: 0.6; display: block; margin-top: 4px;"><i
-                    class="fa-regular fa-calendar-check"></i> Update: <span id="buildTimestamp">memuat...</span></span>
-        </div>
-    </div>
+        </section>
 
-    <!-- Splash overlay -->
-    <div id="splashOverlay"></div>
-
-    <!-- Settings Modal -->
-    <div class="code-modal" id="settingsModal">
-        <div class="code-container" style="max-width: 400px;">
-            <div class="code-header">
-                <h3><i class="fa-solid fa-sliders"></i> Pengaturan Aplikasi</h3><button class="close-btn"
-                    id="closeSettingsBtn"><i class="fa-solid fa-xmark"></i></button>
+        <section class="tab" id="historyModal">
+            <div class="glass-card">
+                <div class="scheduler-title" style="margin-bottom:14px;"><i class="fa-solid fa-chart-line"></i> Riwayat</div>
+                <div id="historyBody"></div>
             </div>
-            <div style="padding: 20px; overflow-y: auto; max-height: calc(80vh - 60px);">
+        </section>
+
+        <section class="tab" id="settingsModal">
+            <div class="glass-card">
+                <div class="scheduler-title" style="margin-bottom:14px;"><i class="fa-solid fa-sliders"></i> Pengaturan</div>
+                <!-- Jumat 10/07/2026 - v3.12.0: Info & Panduan dipindah ke paling atas biar
+                     user langsung ketemu penjelasan fitur begitu buka Pengaturan. -->
+                <button id="wiringGuideBtn" type="button" class="btn btn-soft" style="margin-bottom:16px;"><i
+                        class="fa-solid fa-circle-info"></i> Info &amp; Panduan Aplikasi</button>
                 <div class="control-row">
-                    <div class="control-label-wrapper"><span class="control-title">Mode Demo</span><span
-                            class="control-desc">Tampilkan panel pengujian fitur</span></div>
+                    <div class="control-label-wrapper"><span class="control-title"><i class="fa-solid fa-flask" style="color:var(--accent-cyan);margin-right:6px;"></i>Mode Uji Coba</span><span
+                            class="control-desc">Coba semua fitur tanpa menyentuh alat asli</span></div>
                     <label class="switch"><input type="checkbox" id="demoModeToggle"><span
                             class="slider"></span></label>
                 </div>
+                <div class="section-label">Suara &amp; notifikasi</div>
                 <!-- Kamis 02/07/2026 15:11 - v3.7.0: toggle on/off suara azan -->
                 <div class="control-row" style="margin-top:16px;">
                     <div class="control-label-wrapper"><span class="control-title"><i class="fa-solid fa-volume-high" style="color:var(--accent-cyan);margin-right:6px;"></i>Suara Azan</span><span
-                            class="control-desc">Putar audio azan saat waktu solat</span></div>
+                            class="control-desc">Putar azan saat waktu salat</span></div>
                     <label class="switch"><input type="checkbox" id="azanSoundToggle" checked><span
                             class="slider"></span></label>
                 </div>
                 <!-- Kamis 02/07/2026 15:40 - v3.8.0: toggle on/off notifikasi -->
                 <div class="control-row" style="margin-top:16px;">
                     <div class="control-label-wrapper"><span class="control-title"><i class="fa-solid fa-bell" style="color:var(--accent-cyan);margin-right:6px;"></i>Notifikasi</span><span
-                            class="control-desc">Tampilkan notifikasi air &amp; waktu solat</span></div>
+                            class="control-desc">Peringatan air dan waktu salat</span></div>
                     <label class="switch"><input type="checkbox" id="notifEnabledToggle" checked><span
                             class="slider"></span></label>
                 </div>
+                <details class="notif-jenis"><summary>Pilih jenis notifikasi</summary><div id="notifTypes"></div></details>
+                <!-- Minggu 05/07/2026 - v3.11.0: on/off buzzer ESP + tombol tes di elemen yang sama -->
+                <div class="control-row" style="margin-top:16px;">
+                    <div class="control-label-wrapper"><span class="control-title"><i class="fa-solid fa-volume-high" style="color:var(--accent-cyan);margin-right:6px;"></i>Buzzer</span><span
+                            class="control-desc">Bunyi di alat saat waktu salat</span></div>
+                    <div style="display:flex; align-items:center; gap:10px; height:28px;">
+                        <button id="testBuzzerBtn" type="button" class="btn-sm"><i
+                                class="fa-solid fa-play" style="font-size:0.65rem;"></i>Tes</button>
+                        <label class="switch"><input type="checkbox" id="buzzerEnabledToggle" checked><span
+                                class="slider"></span></label>
+                    </div>
+                </div>
+                <div class="section-label">Tampilan</div>
                 <div class="control-row"
                     style="margin-top: 16px; align-items: flex-start; flex-direction: column; gap: 12px;">
                     <div class="control-label-wrapper"><span class="control-title">Animasi Latar</span><span
                             class="control-desc">Pilih gaya visual background</span></div>
                     <select id="bgAnimSelect"
                         style="width: 100%; padding: 12px; border-radius: 12px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: white; font-size: 0.9rem; outline: none; transition: 0.3s; appearance: none; cursor: pointer;">
-                        <option value="none" style="background: #0f172a; color: white;">Static Dark (Ringan)</option>
+                        <option value="none" style="background: #0f172a; color: white;">Polos gelap (ringan)</option>
                         <option value="mesh" style="background: #0f172a; color: white;">Aurora Mesh</option>
-                        <option value="bubbles" style="background: #0f172a; color: white;">Floating Particles</option>
-                        <option value="threejs" style="background: #0f172a; color: white;">Sihir Partikel 3D</option>
-                        <option value="threejs2" style="background: #0f172a; color: white;">Sihir Partikel v2</option>
+                        <option value="bubbles" style="background: #0f172a; color: white;">Gelembung naik</option>
+                        <option value="threejs" style="background: #0f172a; color: white;">Partikel 3D</option>
+                        <option value="threejs2" style="background: #0f172a; color: white;">Partikel 3D versi 2</option>
                     </select>
                 </div>
                 <!-- Tema Aplikasi -->
@@ -1081,18 +1321,82 @@
                         <button class="theme-btn" data-theme="sunset" id="themeSunset">🌅 Sunset</button>
                         <button class="theme-btn" data-theme="forest" id="themeForest">🌿 Forest</button>
                         <button class="theme-btn" data-theme="purple" id="themePurple">🔮 Purple Night</button>
+                        <button class="theme-btn" data-theme="light" id="themeLight">☀️ Terang</button>
+                        <button class="theme-btn" data-theme="ninja">🥷 Ninja</button>
+                        <button class="theme-btn" data-theme="shonen">💥 Shonen</button>
+                        <button class="theme-btn" data-theme="retro">🕹️ Retro Pop</button>
+                        <button class="theme-btn" data-theme="desa">🌱 Desa Hijau</button>
                     </div>
                 </div>
-                <!-- v3.5.0: tombol "Pengaturan Auto Mode" dihapus dari sini — sudah ada di kartu
-                     Auto Mode di halaman utama. Tombol wiring diubah jadi Info & Panduan. -->
-                <button id="wiringGuideBtn"
-                    style="width: 100%; margin-top: 16px; padding: 14px; border-radius: 12px; background: rgba(0, 242, 254, 0.1); border: 1px solid rgba(0, 242, 254, 0.3); color: var(--accent-cyan); font-size: 0.9rem; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: all 0.3s;"><i
-                        class="fa-solid fa-circle-info"></i> Info &amp; Panduan Aplikasi</button>
+                <div class="section-label">Alat &amp; aplikasi</div>
+                <div class="control-row">
+                    <div class="control-label-wrapper"><span class="control-title"><i class="fa-solid fa-hourglass-half" style="color:var(--accent-cyan);margin-right:6px;"></i>Batas lama pompa</span><span class="control-desc">Putus otomatis bila menyala terlalu lama</span></div>
+                    <select id="maxRunSelect" class="custom-select" style="width:auto;">
+                        <option value="0">Mati</option><option value="15">15 mnt</option><option value="30">30 mnt</option><option value="45">45 mnt</option><option value="60">60 mnt</option><option value="90">90 mnt</option>
+                    </select>
+                </div>
+                <div class="control-row" style="margin-top:16px;">
+                    <div class="control-label-wrapper"><span class="control-title"><i class="fa-solid fa-droplet-slash" style="color:var(--accent-cyan);margin-right:6px;"></i>Deteksi sumur kering</span><span class="control-desc">Putus bila air tak naik saat pompa hidup</span></div>
+                    <select id="dryRunSelect" class="custom-select" style="width:auto;">
+                        <option value="0">Mati</option><option value="3">3 mnt</option><option value="5">5 mnt</option><option value="10">10 mnt</option><option value="15">15 mnt</option>
+                    </select>
+                </div>
+                <button id="checkUpdateBtn" type="button" class="btn btn-ghost" style="margin-top:16px;"><i class="fa-solid fa-cloud-arrow-down"></i> Cek Update Aplikasi</button>
+                <button id="riwayatBtn" type="button" class="btn btn-ghost" style="margin-top:12px;"><i class="fa-solid fa-clock-rotate-left"></i> Riwayat Pembaruan</button>
                 <!-- Update: Sel 01/07/2026 [UPDATE] - v3.1.2: share APK via Android native chooser -->
-                <button id="shareAppBtn"
-                    style="width:100%; margin-top:16px; padding:14px; border-radius:12px; background:rgba(16,185,129,0.1); border:1px solid rgba(16,185,129,0.3); color:var(--success-color); font-size:0.9rem; font-weight:700; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px; transition:all 0.3s;">
+                <button id="shareAppBtn" type="button" class="btn btn-success" style="margin-top:16px;">
                     <i class="fa-solid fa-share-nodes"></i> Bagikan Aplikasi Ini
                 </button>
+                <!-- Jumat 10/07/2026 - v3.13.0: OTA firmware ESP dari repo Smart-Sanyo-Control (publik) -->
+                <button id="otaUpdateBtn" type="button" class="btn btn-purple" style="margin-top:12px;">
+                    <i class="fa-solid fa-microchip"></i> Cek Update Firmware Alat
+                </button>
+                <div class="dev-note" id="fwInfo" style="margin-top:8px;"></div>
+            </div>
+        <div class="footer">Dibuat oleh Riyan &copy; 2026 · Versi <span id="appVersion">3.22.0</span><br><span
+                style="font-size: 0.65rem; opacity: 0.6; display: block; margin-top: 4px;"><i
+                    class="fa-regular fa-calendar-check"></i> Update: <span id="buildTimestamp">memuat...</span></span>
+        </div>
+        </section>
+    </div>
+
+    <nav class="bottom-nav">
+        <button type="button" class="active" data-tab="tab-home"><i class="fa-solid fa-house"></i>Beranda</button>
+        <button type="button" data-tab="tab-jadwal"><i class="fa-regular fa-clock"></i>Jadwal</button>
+        <button type="button" data-tab="historyModal" id="openHistoryBtn"><i class="fa-solid fa-chart-line"></i>Riwayat</button>
+        <button type="button" data-tab="settingsModal" id="settingsBtn"><i class="fa-solid fa-gear"></i>Pengaturan</button>
+    </nav>
+
+    <!-- Splash overlay -->
+    <div id="splashOverlay"></div>
+
+    <!-- OTA Confirm Modal -->
+    <div class="code-modal" id="otaConfirmModal">
+        <div class="code-container" style="max-width:320px; text-align:center; padding:30px 24px;">
+            <div class="popup-icon purple"><i class="fa-solid fa-microchip"></i></div>
+            <h3 style="margin-bottom:8px;">Update Firmware Alat?</h3>
+            <p id="otaVersions" style="font-weight:700;margin-bottom:10px;"></p>
+            <p style="font-size:0.85rem;color:var(--text-secondary);margin-bottom:24px;">Alat mengunduh lewat WiFi lalu restart. Pompa harus mati, dan jangan cabut daya.</p>
+            <div style="display:flex; gap:12px; justify-content:center;">
+                <button id="cancelOtaBtn" type="button" class="btn btn-ghost">Batal</button>
+                <button id="confirmOtaBtn" type="button" class="btn btn-solid-purple">Ya, Update</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- OTA Progress Modal -->
+    <div class="code-modal" id="otaModal">
+        <div class="code-container" style="max-width:400px;">
+            <div class="code-header">
+                <h3><i class="fa-solid fa-microchip" style="color:var(--accent-purple);"></i> Update Firmware OTA</h3>
+                <button class="close-btn" id="closeOtaBtn"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div style="padding:24px; text-align:center;">
+                <i id="otaStatusIcon" class="fa-solid fa-spinner fa-spin" style="font-size:2rem;color:var(--accent-purple);margin-bottom:14px;"></i>
+                <div id="otaStatusText" style="font-size:0.85rem;color:var(--text-secondary);line-height:1.6;margin-bottom:16px;">Mengirim perintah ke ESP...</div>
+                <div style="width:100%;height:6px;border-radius:4px;background:rgba(255,255,255,0.08);overflow:hidden;">
+                    <div id="otaProgressBar" style="width:40%;height:100%;border-radius:4px;background:var(--accent-purple);animation:otaIndeterminate 1.2s ease-in-out infinite;"></div>
+                </div>
             </div>
         </div>
     </div>
@@ -1112,8 +1416,8 @@
                     <input type="checkbox" id="notifSelectAll" style="width:16px;height:16px;accent-color:var(--danger-color);cursor:pointer;"> Pilih Semua
                 </label>
                 <div style="display:flex;gap:8px;align-items:center;">
-                    <button id="deleteSelectedNotifsBtn" style="display:none;background:rgba(239,68,68,0.15);border:1px solid rgba(239,68,68,0.4);color:var(--danger-color);border-radius:8px;padding:5px 12px;font-size:0.75rem;font-weight:700;cursor:pointer;white-space:nowrap;"><i class="fa-solid fa-trash"></i> Hapus (<span id="notifSelCount">0</span>)</button>
-                    <button id="clearNotifsBtn" style="background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.3);color:var(--danger-color);border-radius:8px;padding:5px 12px;font-size:0.75rem;font-weight:700;cursor:pointer;white-space:nowrap;">Hapus Semua</button>
+                    <button id="deleteSelectedNotifsBtn" type="button" class="btn-sm btn-danger" style="display:none;"><i class="fa-solid fa-trash"></i> Hapus (<span id="notifSelCount">0</span>)</button>
+                    <button id="clearNotifsBtn" type="button" class="btn-sm btn-danger">Hapus Semua</button>
                 </div>
             </div>
             <div id="notifList" style="overflow-y:auto;max-height:calc(80vh - 108px);"></div>
@@ -1175,12 +1479,19 @@
 
                 <p style="color: var(--accent-cyan); font-weight: 700; font-size: 0.9rem; margin-bottom: 6px;"><i class="fa-solid fa-list-check"></i> Cara Pakai</p>
                 <ul style="color: var(--text-secondary); font-size: 0.8rem; line-height: 1.75; padding-left: 18px; margin-bottom: 16px;">
-                    <li><b>Kontrol pompa:</b> tombol Nyalakan/Matikan Saklar di halaman utama (kirim perintah langsung ke ESP).</li>
-                    <li><b>Auto Mode:</b> buka kartu <i>Auto Mode</i> → atur <b>Batas Hidup</b> (pompa hidup saat air kritis) &amp; <b>Batas Mati</b> (pompa mati saat penuh), masing-masing bisa diaktifkan sendiri + diatur persennya.</li>
+                    <li><b>Kontrol pompa:</b> tombol Nyalakan/Matikan Saklar di halaman utama (kirim perintah langsung ke ESP). Terkunci otomatis kalau alat belum nyala/terhubung (badge OFFLINE) — perintah tak berguna kalau ESP tak menerimanya.</li>
+                    <li><b>Auto Mode:</b> buka kartu <i>Auto Mode</i> → atur <b>Batas Hidup</b> (pompa hidup saat air kritis) &amp; <b>Batas Mati</b> (pompa mati saat penuh), masing-masing bisa diaktifkan sendiri + diatur persennya. Juga terkunci saat alat OFFLINE.</li>
                     <li><b>Jadwal harian:</b> aktifkan Jadwal → tambah waktu ON/OFF &amp; hari → Simpan (dikirim ke ESP, dieksekusi walau HP mati).</li>
-                    <li><b>Jadwal Solat &amp; Azan:</b> ambil via <i>Auto Lokasi</i> (GPS) atau isi manual → azan berbunyi tiap waktu solat (tetap jalan walau app ditutup).</li>
+                    <li><b>Ketinggian air realtime:</b> persen ditampilkan hanya kalau alat online &amp; sensor jarak terdeteksi. Jika sensor JSN-SR04T lepas/putus kabel, ditampilkan "Sensor Tidak Terpasang" (bukan angka karangan), dan batas otomatis ESP ikut dibekukan sampai sensor terpasang lagi.</li>
+                    <li><b>Jadwal Solat &amp; Azan:</b> ambil via <i>Auto Lokasi</i> (GPS) atau isi manual → azan berbunyi tiap waktu solat (tetap jalan walau app ditutup). Geser semua jadwal ±menit via kolom offset (nilai di kolom = offset yang sedang tersimpan, ubah lalu Simpan).</li>
+                    <li><b>Matikan suara azan cepat:</b> pencet tombol volume HP mana saja saat azan berbunyi, atau tekan "Matikan Azan" di notifikasi. Tidak perlu pengaturan apa pun.</li>
+                    <li><b>Buzzer:</b> ESP berbunyi 5× otomatis tiap waktu solat tiba (terpisah dari suara azan). Nyala/mati &amp; tombol <i>Tes</i> ada di Pengaturan → Buzzer.</li>
                     <li><b>Notifikasi:</b> ikon lonceng → riwayat air kritis/penuh &amp; waktu solat; centang untuk hapus yang dipilih.</li>
-                    <li><b>Tombol fisik ESP:</b> saat WiFi putus = ON/OFF pompa darurat; saat terhubung = ganti tampilan layar LCD.</li>
+                    <li><b>Timer &amp; batas lama pompa:</b> tombol 5-60 menit menyalakan pompa lalu mati sendiri. <i>Batas lama pompa</i> di Pengaturan memutus pompa yang menyala terlalu lama (timer butuh firmware alat 2.11.0).</li>
+                    <li><b>Riwayat:</b> dicatat HP ini selama terhubung; saat HP mati atau tanpa internet tidak tercatat.</li>
+                    <li><b>Tombol fisik ESP:</b> tap (lepas &lt;3 detik) = ganti tampilan layar LCD; tahan ≥3 detik = ON/OFF pompa manual darurat — sama persis baik WiFi terhubung maupun tidak.</li>
+                    <li><b>Deteksi sumur kering:</b> pompa diputus bila air tak naik selama waktu yang dipilih (firmware 2.12.0). Jangan dipakai bila air sering digunakan sambil diisi.</li>
+                    <li><b>Update Firmware ESP (OTA):</b> Pengaturan → <i>Cek Update Firmware Alat</i>. Alat mengunduh sendiri dari repo privat dan melaporkan persennya. Pompa harus mati.</li>
                 </ul>
 
                 <p style="color: var(--accent-cyan); font-weight: 700; font-size: 0.9rem; margin-bottom: 10px;"><i class="fa-solid fa-diagram-project"></i> Wiring Modul (WeMos D1 Mini)</p>
@@ -1351,16 +1662,41 @@
     <!-- Delete Confirm Modal -->
     <div class="code-modal" id="deleteConfirmModal">
         <div class="code-container" style="max-width: 320px; text-align: center; padding: 30px 24px;">
-            <i class="fa-solid fa-triangle-exclamation"
-                style="font-size: 3rem; color: var(--danger-color); margin-bottom: 16px;"></i>
-            <h3 style="margin-bottom: 8px;">Hapus Jadwal?</h3>
-            <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 24px;">Jadwal ini akan dihapus
+            <div class="popup-icon danger"><i class="fa-solid fa-trash"></i></div>
+            <h3 style="margin-bottom: 8px;" id="confirmTitle">Hapus Jadwal?</h3>
+            <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 24px;" id="confirmText">Jadwal ini akan dihapus
                 secara permanen dan tidak dapat dikembalikan.</p>
             <div style="display: flex; gap: 12px; justify-content: center;">
-                <button id="cancelDeleteBtn"
-                    style="flex:1; background: rgba(255,255,255,0.1); border:none; padding: 12px; border-radius: 12px; color: white; font-weight: 600; cursor:pointer; font-size: 0.9rem;">Batal</button>
-                <button id="confirmDeleteBtn"
-                    style="flex:1; background: var(--danger-color); border:none; padding: 12px; border-radius: 12px; color: white; font-weight: 600; cursor:pointer; font-size: 0.9rem;">Hapus</button>
+                <button id="cancelDeleteBtn" type="button" class="btn btn-ghost">Batal</button>
+                <button id="confirmDeleteBtn" type="button" class="btn btn-solid-danger">Hapus</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Riwayat pembaruan, isi dari riwayat.js (dibuat tools/buat_riwayat.py) -->
+    <div class="code-modal" id="riwayatModal">
+        <div class="code-container" style="max-width:420px;">
+            <div class="code-header">
+                <h3><i class="fa-solid fa-clock-rotate-left"></i> Riwayat Pembaruan</h3>
+                <button type="button" class="close-btn" id="closeRiwayatBtn" aria-label="Tutup"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div style="display:flex; gap:10px; padding:12px 16px 0;">
+                <button type="button" class="btn btn-solid-cyan" data-riwayat="app">Aplikasi</button>
+                <button type="button" class="btn btn-ghost" data-riwayat="alat">Firmware Alat</button>
+            </div>
+            <div id="riwayatList" style="padding:12px 16px 18px; overflow-y:auto; font-size:0.8rem; line-height:1.55; color:var(--text-secondary);"></div>
+        </div>
+    </div>
+
+    <!-- Update aplikasi -->
+    <div class="code-modal" id="updateModal">
+        <div class="code-container" style="max-width:340px; text-align:center; padding:28px 22px;">
+            <div class="popup-icon purple"><i class="fa-solid fa-gift"></i></div>
+            <h3 style="margin-bottom:8px;" id="updateTitle">Versi baru tersedia</h3>
+            <div id="updateNotes" style="font-size:0.8rem;color:var(--text-secondary);text-align:left;white-space:pre-line;overflow-y:auto;max-height:35vh;margin-bottom:20px;"></div>
+            <div style="display:flex; gap:12px;">
+                <button type="button" class="btn btn-ghost" id="laterUpdateBtn">Nanti</button>
+                <button type="button" class="btn btn-solid-cyan" id="doUpdateBtn">Unduh &amp; pasang</button>
             </div>
         </div>
     </div>
@@ -1385,11 +1721,9 @@
                         <div class="day-chip" data-day="0">Min</div>
                     </div>
                     <div style="display: flex; gap: 8px; margin-top: 8px;">
-                        <button type="button" id="btnEveryday"
-                            style="flex:1; padding: 8px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.05); color: var(--text-secondary); font-size: 0.75rem; font-weight: 600; cursor: pointer; transition: all 0.2s ease;">Setiap
+                        <button id="btnEveryday" type="button" class="btn-sm btn-ghost" style="flex:1;">Setiap
                             Hari</button>
-                        <button type="button" id="btnToday"
-                            style="flex:1; padding: 8px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.05); color: var(--text-secondary); font-size: 0.75rem; font-weight: 600; cursor: pointer; transition: all 0.2s ease;">Hari
+                        <button id="btnToday" type="button" class="btn-sm btn-ghost" style="flex:1;">Hari
                             Ini</button>
                     </div>
                 </div>
@@ -1397,8 +1731,7 @@
                         type="time" class="time-picker" id="editOnTime"></div>
                 <div class="time-input-group"><label><i class="fa-solid fa-stop"></i> Waktu Mati (OFF)</label><input
                         type="time" class="time-picker" id="editOffTime"></div>
-                <button id="saveScheduleBtn"
-                    style="background: var(--accent-cyan); color: #000; border: none; padding: 14px; border-radius: 12px; font-weight: 700; margin-top: 8px; cursor:pointer; font-size: 0.9rem;">Simpan
+                <button id="saveScheduleBtn" type="button" class="btn btn-solid-cyan">Simpan
                     Perubahan</button>
             </div>
         </div>
@@ -1663,17 +1996,30 @@
         let currentWaterLevel = 75;
         let pumpStatus = false;
         let autoMode = false;
-        let scheduleEnabled = false;
-        let isDemoMode = false;
+        const savedSched = store.getItem('scheduleEnabled');
+        let scheduleEnabled = savedSched === '1';
+        let schedKnown = savedSched !== null; // belum pernah disimpan: ikuti laporan alat
+        let schedPending = store.getItem('schedPending') === '1';
+        let espTimerLeft = null; // null = firmware lama, belum mendukung timer
+        let espMaxRun = null;
+        let maxRunSynced = false;
+        let espFw = null, espDryRun = null;
+        const isDemoMode = DEMO;
         let schedules = [];
         try {
-            const saved = localStorage.getItem('schedules');
+            const saved = store.getItem('schedules');
             if (saved) { schedules = JSON.parse(saved); }
             else { schedules = [{ id: 1, onTime: '05:00', offTime: '18:00', enabled: true, repeat: [1, 2, 3, 4, 5, 6, 0] }]; }
         } catch (e) {
             schedules = [{ id: 1, onTime: '05:00', offTime: '18:00', enabled: true, repeat: [1, 2, 3, 4, 5, 6, 0] }];
         }
         let isOnline = false;
+        // Jumat 10/07/2026 - v3.12.0: isOnline dulu cuma latch sekali jadi true & tak pernah balik
+        // false sendiri (harus toggle manual di dev panel). lastEspStatusAt + watchdog di bawah
+        // bikin isOnline realtime — dipakai buat kunci tombol saklar & Auto Mode saat alat mati.
+        let lastEspStatusAt = 0;
+        const ESP_STALE_MS = 10000; // ESP siar status tiap ~3 dtk, 10 dtk = 3x lipat + jeda aman
+        let sensorOk = true; // false = sensor jarak tak terdeteksi sama sekali (kabel putus/lepas)
         let espSSIDValue = "Menunggu...";
         let espRssiValue = 0;
         let espQualValue = 0;
@@ -1681,7 +2027,6 @@
         let autoOnLevel = 20;
         let autoOffEnabled = true;
         let autoOnEnabled = true;
-        let scheduleToDelete = null;
         let scheduleToEdit = null;
         let scheduleSentToEsp = false; // track apakah jadwal sudah dikirim ke ESP
         let espHasSchedule = false;    // track apakah ESP melaporkan ada jadwal tersimpan
@@ -1690,6 +2035,7 @@
         // DOM
         // ==========================================
         const waterLevelVal = document.getElementById('waterLevelVal');
+        const waterContainer = document.getElementById('waterContainer');
 
         // ==========================================
         // CANVAS WAVE — air 3D mengikuti gravitasi HP
@@ -1697,9 +2043,13 @@
         const waterCanvas = document.getElementById('waterCanvas');
         const wCtx = waterCanvas.getContext('2d');
         let waveLevel = 75, waveColor = [0, 242, 254], waveGamma = 0, wavePhase = 0;
+        // Jumat 10/07/2026 - v3.14.0: false = alat offline/sensor lepas — jangan gambar air
+        // sama sekali (dulu wave ikut animasi pakai angka basi, kelihatan "hidup" padahal palsu).
+        let waterDataKnown = true;
 
-        function setWaterLevel(pct) {
+        function setWaterLevel(pct, known) {
             waveLevel = pct;
+            waterDataKnown = known !== false;
             if (pct < 20)      waveColor = [239, 68, 68];
             else if (pct < 50) waveColor = [245, 158, 11];
             else               waveColor = [0, 242, 254];
@@ -1708,7 +2058,7 @@
         (function drawWater() {
             const W = waterCanvas.width, H = waterCanvas.height;
             wCtx.clearRect(0, 0, W, H);
-            if (waveLevel > 0) {
+            if (waterDataKnown && waveLevel > 0) {
                 const fillY = H * (1 - waveLevel / 100);
                 const A = 5; // amplitudo gelombang (px)
                 const tilt = Math.max(-30, Math.min(30, waveGamma)) * 0.6; // px shift ujung saat HP miring
@@ -1755,7 +2105,6 @@
         const devPanel = document.getElementById('devPanel');
         const settingsBtn = document.getElementById('settingsBtn');
         const settingsModal = document.getElementById('settingsModal');
-        const closeSettingsBtn = document.getElementById('closeSettingsBtn');
         const demoModeToggle = document.getElementById('demoModeToggle');
         let threeSceneCreated = false;
         let particlesThree = null;
@@ -2185,12 +2534,12 @@
         const bgParticlesContainer = document.getElementById('bgParticlesContainer');
         const bgThreeContainer = document.getElementById('bgThreeContainer');
         const bgThree2Container = document.getElementById('bgThree2Container');
-        let bgAnimMode = localStorage.getItem('bgAnimMode') || 'none';
+        let bgAnimMode = store.getItem('bgAnimMode') || 'none';
 
         function setBgAnimMode(mode) {
             bgAnimMode = mode;
             if (bgAnimSelect) bgAnimSelect.value = mode;
-            localStorage.setItem('bgAnimMode', mode);
+            store.setItem('bgAnimMode', mode);
             if (bgMeshContainer) bgMeshContainer.style.opacity = mode === 'mesh' ? '1' : '0';
             if (bgThreeContainer) {
                 bgThreeContainer.style.opacity = mode === 'threejs' ? '1' : '0';
@@ -2234,28 +2583,86 @@
         const showCodeBtn = document.getElementById('showCodeBtn');
         const closeCodeBtn = document.getElementById('closeCodeBtn');
 
+        // Perkiraan penuh dari laju naik sejak pompa menyala
+        let etaAwal = null;
+        function etaMenit(awal, sekarang, target, ms) {
+            const naik = sekarang - awal;
+            return naik < 3 || sekarang >= target || ms <= 0 ? 0 : Math.ceil((target - sekarang) * ms / naik / 60000);
+        }
+        function updateEta() {
+            const el = document.getElementById('etaText');
+            if (!(isOnline && pumpStatus && sensorOk)) { etaAwal = null; el.textContent = ''; return; }
+            if (!etaAwal) etaAwal = { l: currentWaterLevel, t: Date.now() };
+            const m = etaMenit(etaAwal.l, currentWaterLevel, autoOffEnabled ? autoOffLevel : 100, Date.now() - etaAwal.t);
+            el.textContent = m ? 'Penuh dalam sekitar ' + m + ' menit' : 'Menghitung perkiraan penuh...';
+        }
+
         function updateUI() {
             var loader = document.getElementById('loading-screen');
             if (loader) loader.style.display = 'none';
-            setWaterLevel(currentWaterLevel);
-            waterLevelVal.innerHTML = `${currentWaterLevel}% <span>Isi Tangki</span>`;
+            document.body.classList.toggle('pompa-on', !!(isOnline && pumpStatus));
+            updateEta();
+            // Jumat 10/07/2026 - v3.14.0: kondisi sebenarnya, bukan angka karangan — sensor
+            // lepas/putus (sensorOk=false dari ESP) atau alat mati (!isOnline) tampilkan status
+            // apa adanya. Label pendek + ikon (bukan kalimat panjang) supaya tak melipat acak
+            // di lingkaran 170px, dan wave air berhenti digambar sama sekali (bukan sekadar
+            // ditutup teks) supaya tak ada animasi "hidup" di balik status tak dikenal.
+            var waterKnown = isOnline && sensorOk;
+            setWaterLevel(currentWaterLevel, waterKnown);
+            if (waterContainer) waterContainer.classList.toggle('data-unknown', !waterKnown);
+            if (!isOnline) {
+                waterLevelVal.innerHTML = `<i class="fa-solid fa-plug-circle-xmark" style="font-size:1.7rem;color:var(--text-secondary);"></i><span>Alat Offline</span>`;
+            } else if (!sensorOk) {
+                waterLevelVal.innerHTML = `<i class="fa-solid fa-ruler-combined" style="font-size:1.7rem;color:#f59e0b;"></i><span>Sensor Lepas</span>`;
+            } else {
+                waterLevelVal.innerHTML = `${currentWaterLevel}% <span>Isi Tangki</span>`;
+            }
 
             if (pumpStatus) {
                 pumpStatusBadge.innerText = 'ON'; pumpStatusBadge.className = 'badge badge-on';
                 pumpLabelText.innerText = 'Pompa Air Menyala';
                 pumpIconWrapper.style.color = 'var(--success-color)';
-                manualPumpBtn.className = 'manual-btn active'; manualPumpBtnLabel.innerText = 'Matikan Saklar';
+                manualPumpBtn.className = 'manual-btn active'; manualPumpBtnLabel.innerText = 'Matikan Pompa';
             } else {
                 pumpStatusBadge.innerText = 'OFF'; pumpStatusBadge.className = 'badge badge-off';
                 pumpLabelText.innerText = 'Pompa Air Mati';
                 pumpIconWrapper.style.color = 'var(--text-secondary)';
-                manualPumpBtn.className = 'manual-btn'; manualPumpBtnLabel.innerText = 'Nyalakan Saklar';
+                manualPumpBtn.className = 'manual-btn'; manualPumpBtnLabel.innerText = 'Nyalakan Pompa';
             }
 
-            // v3.5.0: master toggle dihapus — autoMode = turunan dari 2 batas. Pompa manual
-            // selalu bisa ditekan (batas otomatis tetap dijalankan ESP secara independen).
+            if (!isOnline) {
+                pumpLabelText.innerText = 'Status tidak diketahui';
+                pumpStatusBadge.innerText = '-'; pumpStatusBadge.className = 'badge badge-off';
+            }
+
+            // Popup Auto Mode ikut nilai dari alat (kecuali slider yang sedang digeser).
+            [['autoOn', autoOnEnabled, autoOnLevel], ['autoOff', autoOffEnabled, autoOffLevel]].forEach(([k, on, lvl]) => {
+                document.getElementById(k + 'EnabledToggle').checked = on;
+                document.getElementById(k + 'StateLabel').innerText = on ? 'Aktif' : 'Nonaktif';
+                const input = document.getElementById(k + 'LevelInput');
+                if (document.activeElement !== input) {
+                    input.value = lvl;
+                    document.getElementById(k + 'LevelDisplay').innerText = lvl + '%';
+                }
+            });
+
+            // v3.5.0: master toggle dihapus — autoMode = turunan dari 2 batas.
             autoMode = (autoOnEnabled || autoOffEnabled);
-            manualPumpBtn.classList.remove('disabled'); manualPumpBtn.style.opacity = '1'; manualPumpBtn.style.pointerEvents = 'auto';
+            // Jumat 10/07/2026 - v3.12.0: saklar manual & Auto Mode dikunci kalau alat belum
+            // nyala/terhubung (isOnline=false) — dulu selalu aktif walau perintah pasti percuma.
+            // v3.14.0: tombol Update Firmware OTA ikut dikunci sama — kirim OTA ke alat yang
+            // tak terhubung cuma percuma (perintah tak pernah sampai).
+            var openAutoModeBtn = document.getElementById('openAutoModeBtn');
+            var otaUpdateBtn = document.getElementById('otaUpdateBtn');
+            if (isOnline) {
+                manualPumpBtn.classList.remove('disabled'); manualPumpBtn.style.opacity = '1'; manualPumpBtn.style.pointerEvents = 'auto';
+                if (openAutoModeBtn) { openAutoModeBtn.style.opacity = '1'; openAutoModeBtn.style.pointerEvents = 'auto'; }
+                if (otaUpdateBtn) { otaUpdateBtn.style.opacity = '1'; otaUpdateBtn.style.pointerEvents = 'auto'; }
+            } else {
+                manualPumpBtn.classList.add('disabled'); manualPumpBtn.style.opacity = '0.5'; manualPumpBtn.style.pointerEvents = 'none';
+                if (openAutoModeBtn) { openAutoModeBtn.style.opacity = '0.5'; openAutoModeBtn.style.pointerEvents = 'none'; }
+                if (otaUpdateBtn) { otaUpdateBtn.style.opacity = '0.5'; otaUpdateBtn.style.pointerEvents = 'none'; }
+            }
 
             if (isOnline) {
                 connBadge.classList.remove('offline'); connLabel.innerText = 'ONLINE';
@@ -2269,27 +2676,33 @@
                 if (espQualEl) espQualEl.innerText = '-';
             }
 
+            if (!schedKnown && isOnline && espHasSchedule) scheduleEnabled = true;
+            if (isOnline && schedPending) sendScheduleToEsp();
+            updateTimerUI();
+            updateFwInfo();
+
             schedToggle.checked = scheduleEnabled;
             if (scheduleEnabled) { schedulerList.classList.remove('disabled'); addScheduleBtn.classList.remove('disabled'); }
             else { schedulerList.classList.add('disabled'); addScheduleBtn.classList.add('disabled'); }
 
             waterLevelSlider.value = currentWaterLevel;
-            devPanel.style.display = isDemoMode ? 'block' : 'none';
+            devPanel.style.display = isDemoMode ? 'flex' : 'none';
             const amd = document.getElementById('autoModeStatusDesc');
-            if (amd) amd.innerText = autoMode ? 'Batas otomatis aktif — ketuk untuk atur' : 'Ketuk untuk atur batas otomatis';
+            if (amd) amd.innerText = !isOnline ? 'Tersedia saat alat online'
+                : [autoOnEnabled && 'Hidup ≤ ' + autoOnLevel + '%', autoOffEnabled && 'Mati ≥ ' + autoOffLevel + '%'].filter(Boolean).join(' · ') || 'Nonaktif, ketuk untuk atur';
             // Update ESP schedule badge
             const espSchedBadge = document.getElementById('espSchedBadge');
             if (espSchedBadge) {
                 if (!isOnline) {
-                    espSchedBadge.innerText = 'ESP: -';
+                    espSchedBadge.innerText = 'Alat: -';
                     espSchedBadge.style.color = 'var(--text-secondary)';
                     espSchedBadge.style.borderColor = 'rgba(255,255,255,0.1)';
                 } else if (espHasSchedule) {
-                    espSchedBadge.innerText = 'ESP: Ada jadwal ✓';
+                    espSchedBadge.innerText = 'Alat: ada jadwal ✓';
                     espSchedBadge.style.color = 'var(--success-color)';
                     espSchedBadge.style.borderColor = 'rgba(16,185,129,0.3)';
                 } else {
-                    espSchedBadge.innerText = 'ESP: Belum ada jadwal';
+                    espSchedBadge.innerText = 'Alat: belum ada jadwal';
                     espSchedBadge.style.color = '#f59e0b';
                     espSchedBadge.style.borderColor = 'rgba(245,158,11,0.3)';
                 }
@@ -2298,7 +2711,14 @@
 
         let toastTimeout;
         function showNotification(message, iconClass = 'fa-info-circle') {
-            toastMsg.innerText = message;
+            toastMsg.textContent = '';
+            const nada = /triangle|xmark|exclamation/.test(iconClass) ? 'bahaya' : /check|volume-high|water/.test(iconClass) ? 'sukses' : '';
+            toastEl.classList.remove('show', 'bahaya', 'sukses');
+            if (nada) toastEl.classList.add(nada);
+            const judul = document.createElement('b');
+            judul.textContent = nada === 'bahaya' ? 'Perhatian' : nada === 'sukses' ? 'Berhasil' : 'Info';
+            toastMsg.append(judul, message);
+            void toastEl.offsetWidth; // ulang animasi garis waktu
             const icon = toastEl.querySelector('i');
             icon.className = `fa-solid ${iconClass}`;
             toastEl.classList.add('show');
@@ -2312,22 +2732,27 @@
         // v3.5.0: handler master autoModeToggle dihapus — kontrol lewat 2 kartu batas di bawah.
 
         schedToggle.addEventListener('change', (e) => {
-            scheduleEnabled = e.target.checked;
+            scheduleEnabled = e.target.checked; schedKnown = true;
+            store.setItem('scheduleEnabled', scheduleEnabled ? '1' : '0');
             showNotification(scheduleEnabled ? 'Jadwal harian diaktifkan!' : 'Penjadwalan dinonaktifkan!', 'fa-calendar-check');
-            if (scheduleEnabled) sendScheduleToEsp();
+            sendScheduleToEsp(); // mati = kirim daftar kosong supaya alat berhenti menjalankan
             updateUI();
         });
 
         function saveSchedules() {
-            localStorage.setItem('schedules', JSON.stringify(schedules));
+            store.setItem('schedules', JSON.stringify(schedules));
         }
 
         function sendScheduleToEsp() {
-            if (!isOnline) { scheduleSentToEsp = false; renderSchedules(); return; }
-            try {
-                MqttAndroid.sendSchedule(JSON.stringify(schedules));
-                scheduleSentToEsp = true;
-            } catch(e) { scheduleSentToEsp = false; }
+            scheduleSentToEsp = false;
+            if (isOnline) {
+                try {
+                    native.sendSchedule(JSON.stringify(scheduleEnabled ? schedules : []));
+                    scheduleSentToEsp = true;
+                } catch(e) { }
+            }
+            schedPending = !scheduleSentToEsp; // dikirim ulang begitu alat online
+            store.setItem('schedPending', schedPending ? '1' : '0');
             renderSchedules();
         }
 
@@ -2350,6 +2775,7 @@
 
         function renderSchedules() {
             schedulerList.innerHTML = '';
+            if (!schedules.length) schedulerList.innerHTML = '<div class="empty-note"><i class="fa-regular fa-calendar-plus"></i>Belum ada jadwal</div>';
             schedules.forEach(sched => {
                 const item = document.createElement('div');
                 item.className = 'schedule-item';
@@ -2376,10 +2802,10 @@
                         </label>
                     </div>
                     <div style="display: flex; gap: 8px;">
-                        <button onclick="openEditSchedule(${sched.id})" style="background: rgba(0, 242, 254, 0.15); color: var(--accent-cyan); border: 1px solid rgba(0, 242, 254, 0.3); border-radius: 8px; padding: 8px 12px; font-size: 0.8rem; font-weight: 600; flex-grow: 1; display:flex; align-items:center; justify-content:center; gap:6px; cursor:pointer; transition: 0.2s;">
+                        <button onclick="openEditSchedule(${sched.id})" class="btn-sm" style="flex:1;">
                             <i class="fa-solid fa-pen"></i> Edit
                         </button>
-                        <button onclick="promptDeleteSchedule(${sched.id})" style="background: rgba(239, 68, 68, 0.15); color: var(--danger-color); border: 1px solid rgba(239, 68, 68, 0.3); border-radius: 8px; padding: 8px 12px; font-size: 0.8rem; font-weight: 600; flex-grow: 1; display:flex; align-items:center; justify-content:center; gap:6px; cursor:pointer; transition: 0.2s;">
+                        <button onclick="promptDeleteSchedule(${sched.id})" class="btn-sm btn-danger" style="flex:1;">
                             <i class="fa-solid fa-trash"></i> Hapus
                         </button>
                     </div>
@@ -2392,31 +2818,50 @@
                     const id = parseInt(e.target.getAttribute('data-id'));
                     const sched = schedules.find(s => s.id === id);
                     if (sched) { sched.enabled = e.target.checked; saveSchedules(); }
-                    renderSchedules();
+                    sendScheduleToEsp();
                     showNotification(e.target.checked ? 'Jadwal diaktifkan' : 'Jadwal dinonaktifkan', 'fa-clock');
                 });
             });
         }
-        window.promptDeleteSchedule = function (id) { scheduleToDelete = id; deleteConfirmModal.classList.add('show'); };
+        let confirmAction = null;
+        function askConfirm(title, text, action) {
+            document.getElementById('confirmTitle').innerText = title;
+            document.getElementById('confirmText').innerText = text;
+            confirmAction = action;
+            deleteConfirmModal.classList.add('show');
+        }
+        window.promptDeleteSchedule = function (id) {
+            askConfirm('Hapus Jadwal?', 'Jadwal ini dihapus permanen.', () => {
+                schedules = schedules.filter(s => s.id !== id);
+                saveSchedules(); sendScheduleToEsp();
+                showNotification('Jadwal dihapus', 'fa-trash');
+            });
+        };
 
         let isDraggingSlider = false;
         waterLevelSlider.addEventListener('mousedown', () => isDraggingSlider = true);
         waterLevelSlider.addEventListener('touchstart', () => isDraggingSlider = true, { passive: true });
-        waterLevelSlider.addEventListener('change', (e) => {
-            isDraggingSlider = false; currentWaterLevel = parseInt(e.target.value);
-            if (autoMode) {
-                if (currentWaterLevel <= autoOnLevel && !pumpStatus) { pumpStatus = true; showNotification('Air Kritis! Sanyo Otomatis DIHIDUPKAN.', 'fa-triangle-exclamation'); }
-                else if (currentWaterLevel >= autoOffLevel && pumpStatus) { pumpStatus = false; showNotification('Tangki Penuh! Sanyo Otomatis DIMATIKAN.', 'fa-circle-check'); }
-            }
-            updateUI();
-        });
         waterLevelSlider.addEventListener('input', (e) => { currentWaterLevel = parseInt(e.target.value); updateUI(); });
 
         toggleConnBtn.addEventListener('click', () => {
-            isOnline = !isOnline;
-            showNotification(isOnline ? 'Koneksi ke ESP8266 terhubung kembali' : 'Terputus dari ESP8266', isOnline ? 'fa-wifi' : 'fa-triangle-exclamation');
-            updateUI();
+            demoEsp.setConnected(!isOnline);
+            showNotification(isOnline ? 'Alat terhubung kembali' : 'Alat diputus', isOnline ? 'fa-wifi' : 'fa-triangle-exclamation');
         });
+
+        // Jumat 10/07/2026 - v3.12.0: dipanggil MainActivity tiap status MQTT ESP diterima —
+        // catat waktunya supaya watchdog di bawah tahu alat masih hidup/terhubung.
+        function markOnline() {
+            lastEspStatusAt = Date.now();
+            if (!isOnline) { isOnline = true; updateUI(); }
+        }
+        setInterval(function () {
+            if (isDemoMode) return; // dev panel: konektivitas disimulasikan manual via toggleConnBtn
+            if (isOnline && lastEspStatusAt && (Date.now() - lastEspStatusAt > ESP_STALE_MS)) {
+                isOnline = false;
+                showNotification('Terputus dari ESP8266', 'fa-triangle-exclamation');
+                updateUI();
+            }
+        }, 3000);
 
         function rssiToQuality(rssi) {
             if (rssi >= -50) return 100;
@@ -2425,25 +2870,21 @@
         }
 
         // ponytail: MQTT via native Android Paho (MqttBridge.kt), bukan WebSocket JS.
-        // Semua subscribe/publish handle oleh native Java interface MqttAndroid.
+        // Semua subscribe/publish handle oleh native Java interface native.
         manualPumpBtn.addEventListener('click', () => {
             // v3.5.0: manual selalu bisa (batas otomatis dijalankan ESP secara independen)
             pumpStatus = !pumpStatus;
-            try { MqttAndroid.send(pumpStatus); } catch (e) { /* native not ready */ }
+            try { native.send(pumpStatus); } catch (e) { /* native not ready */ }
             showNotification(pumpStatus ? 'Sanyo dinyalakan!' : 'Sanyo dimatikan!', pumpStatus ? 'fa-bolt' : 'fa-power-off');
             updateUI();
         });
 
         // Modal Handlers
-        cancelDeleteBtn.addEventListener('click', () => { scheduleToDelete = null; deleteConfirmModal.classList.remove('show'); });
+        cancelDeleteBtn.addEventListener('click', () => { confirmAction = null; deleteConfirmModal.classList.remove('show'); });
         confirmDeleteBtn.addEventListener('click', () => {
-            if (scheduleToDelete !== null) {
-                schedules = schedules.filter(s => s.id !== scheduleToDelete);
-                saveSchedules(); renderSchedules();
-                sendScheduleToEsp();
-                showNotification('Jadwal dihapus', 'fa-trash');
-                scheduleToDelete = null; deleteConfirmModal.classList.remove('show');
-            }
+            deleteConfirmModal.classList.remove('show');
+            if (confirmAction) confirmAction();
+            confirmAction = null;
         });
 
         window.openEditSchedule = function (id) {
@@ -2508,22 +2949,22 @@
             autoOnLevelInput.addEventListener('input', () => { autoOnLevel = parseInt(autoOnLevelInput.value); autoOnLevelDisplay.innerText = autoOnLevel + '%'; });
             autoOnLevelInput.addEventListener('change', () => {
                 showNotification('Batas hidup otomatis: ' + autoOnLevel + '%', 'fa-droplet');
-                try { MqttAndroid.sendAutoOnLevel(autoOnLevel); } catch (e) { }
+                try { native.sendAutoOnLevel(autoOnLevel); } catch (e) { }
             });
         }
         if (autoOffLevelInput) {
             autoOffLevelInput.addEventListener('input', () => { autoOffLevel = parseInt(autoOffLevelInput.value); autoOffLevelDisplay.innerText = autoOffLevel + '%'; });
             autoOffLevelInput.addEventListener('change', () => {
                 showNotification('Batas mati otomatis: ' + autoOffLevel + '%', 'fa-droplet');
-                try { MqttAndroid.sendAutoOffLevel(autoOffLevel); } catch (e) { }
+                try { native.sendAutoOffLevel(autoOffLevel); } catch (e) { }
             });
         }
         if (autoOnEnabledToggle) {
             autoOnEnabledToggle.addEventListener('change', (e) => {
                 autoOnEnabled = e.target.checked;
                 if (autoOnStateLabel) autoOnStateLabel.innerText = autoOnEnabled ? 'Aktif' : 'Nonaktif';
-                showNotification(autoOnEnabled ? 'Batas hidup otomatis DIAKTIFKAN' : 'Batas hidup otomatis DINONAKTIFKAN', 'fa-toggle-' + (autoOnEnabled ? 'on' : 'off'));
-                try { MqttAndroid.sendAutoOnEnabled(autoOnEnabled); } catch (e) { }
+                showNotification(autoOnEnabled ? 'Batas hidup otomatis diaktifkan' : 'Batas hidup otomatis dinonaktifkan', 'fa-toggle-' + (autoOnEnabled ? 'on' : 'off'));
+                try { native.sendAutoOnEnabled(autoOnEnabled); } catch (e) { }
                 updateUI(); // refresh status Auto Mode turunan
             });
         }
@@ -2531,8 +2972,8 @@
             autoOffEnabledToggle.addEventListener('change', (e) => {
                 autoOffEnabled = e.target.checked;
                 if (autoOffStateLabel) autoOffStateLabel.innerText = autoOffEnabled ? 'Aktif' : 'Nonaktif';
-                showNotification(autoOffEnabled ? 'Batas mati otomatis DIAKTIFKAN' : 'Batas mati otomatis DINONAKTIFKAN', 'fa-toggle-' + (autoOffEnabled ? 'on' : 'off'));
-                try { MqttAndroid.sendAutoOff(autoOffEnabled); } catch (e) { }
+                showNotification(autoOffEnabled ? 'Batas mati otomatis diaktifkan' : 'Batas mati otomatis dinonaktifkan', 'fa-toggle-' + (autoOffEnabled ? 'on' : 'off'));
+                try { native.sendAutoOff(autoOffEnabled); } catch (e) { }
                 updateUI(); // refresh status Auto Mode turunan
             });
         }
@@ -2546,32 +2987,154 @@
         document.getElementById('shareAppBtn').addEventListener('click', () => {
             settingsModal.classList.remove('show');
             showNotification('Menyiapkan file APK...', 'fa-share-nodes');
-            try { MqttAndroid.shareApp(); } catch(e) { showNotification('Share tidak tersedia di browser', 'fa-triangle-exclamation'); }
+            try { native.shareApp(); } catch(e) { showNotification('Share tidak tersedia di browser', 'fa-triangle-exclamation'); }
         });
+
+        // ─── OTA FIRMWARE ESP ──────────────────────────────────────
+        // v2.12.0: alat sendiri yang cek versi & unduh dari repo privat; app cuma minta & menampilkan.
+        const otaModal = document.getElementById('otaModal');
+        const otaConfirmModal = document.getElementById('otaConfirmModal');
+        const otaStatusIcon = document.getElementById('otaStatusIcon');
+        const otaStatusText = document.getElementById('otaStatusText');
+        const otaProgressBar = document.getElementById('otaProgressBar');
+        let otaActive = false, otaTarget = null, otaTimer = null;
+
+        // pct: angka = bar sungguhan, null = bar bergerak, -1 = selesai/berhenti
+        function setOtaState(iconClass, text, color, pct = null) {
+            otaStatusIcon.className = 'fa-solid ' + iconClass;
+            otaStatusIcon.style.color = color;
+            otaStatusText.innerText = text;
+            otaProgressBar.style.animation = pct === null ? '' : 'none';
+            otaProgressBar.style.width = pct === null ? '40%' : (pct < 0 ? 100 : pct) + '%';
+        }
+        const otaBusy = (text, pct) => setOtaState('fa-spinner fa-spin', text, 'var(--accent-purple)', pct);
+        function otaEnd(icon, text, color) {
+            otaActive = false; otaTarget = null; clearTimeout(otaTimer);
+            setOtaState(icon, text, color, -1);
+        }
+        function otaWait() {
+            otaActive = true;
+            clearTimeout(otaTimer);
+            otaTimer = setTimeout(() => otaEnd('fa-triangle-exclamation', 'Alat tidak menjawab. Cek daya dan WiFi alat.', 'var(--danger-color)'), 3 * 60 * 1000);
+        }
+        function onOtaStatus(state, pct, latest) {
+            if (!otaActive) return; // diminta dari perangkat lain
+            otaWait();
+            if (state === 'cek') otaBusy('Mengecek versi...');
+            else if (state === 'tersedia') {
+                otaActive = false; clearTimeout(otaTimer);
+                otaTarget = latest;
+                otaModal.classList.remove('show');
+                document.getElementById('otaVersions').innerText = espFw + ' → ' + latest;
+                otaConfirmModal.classList.add('show');
+            }
+            else if (state === 'terbaru') otaEnd('fa-circle-check', 'Sudah versi terbaru (' + latest + ')', 'var(--success-color)');
+            else if (state === 'unduh') otaBusy('Mengunduh firmware... ' + pct + '%', pct);
+            else if (state === 'sukses') otaBusy('Terpasang. Alat sedang restart...');
+            else if (state.startsWith('gagal')) otaEnd('fa-triangle-exclamation', state.charAt(0).toUpperCase() + state.slice(1), 'var(--danger-color)');
+            else otaBusy(state.charAt(0).toUpperCase() + state.slice(1));
+        }
+        function updateFwInfo() {
+            document.getElementById('fwInfo').innerText = !isOnline ? '' : 'Firmware alat: ' + (espFw || 'lama');
+            if (otaActive && otaTarget && espFw === otaTarget) otaEnd('fa-circle-check', 'Selesai. Firmware ' + espFw + ' aktif.', 'var(--success-color)');
+        }
+
+        document.getElementById('otaUpdateBtn').addEventListener('click', () => {
+            otaModal.classList.add('show');
+            if (!espFw || newerThan('2.12.0', espFw)) {
+                otaEnd('fa-triangle-exclamation', 'Firmware alat masih lama. Flash 2.12.0 sekali lewat USB (usb-flash.ps1), sesudahnya update bisa dari sini.', '#f59e0b');
+                return;
+            }
+            otaWait();
+            otaBusy('Mengecek versi...');
+            try { native.sendOtaCheck(); } catch (e) { otaEnd('fa-triangle-exclamation', 'MQTT tidak siap', 'var(--danger-color)'); }
+        });
+        document.getElementById('cancelOtaBtn').addEventListener('click', () => { otaTarget = null; otaConfirmModal.classList.remove('show'); });
+        document.getElementById('confirmOtaBtn').addEventListener('click', () => {
+            otaConfirmModal.classList.remove('show');
+            otaModal.classList.add('show');
+            otaWait();
+            otaBusy('Mengirim perintah...');
+            try { native.sendOtaUpdate(); } catch (e) { otaEnd('fa-triangle-exclamation', 'MQTT tidak siap', 'var(--danger-color)'); }
+        });
+        document.getElementById('closeOtaBtn').addEventListener('click', () => otaModal.classList.remove('show'));
+
+        // ─── SUMUR KERING ──────────────────────────────────────────
+        const dryRunSelect = document.getElementById('dryRunSelect');
+        dryRunSelect.addEventListener('change', () => {
+            if (!isOnline || espDryRun === null) {
+                showNotification(isOnline ? 'Perlu firmware alat 2.12.0' : 'Alat sedang offline', 'fa-droplet-slash');
+                dryRunSelect.value = espDryRun || 0;
+                return;
+            }
+            const menit = parseInt(dryRunSelect.value);
+            native.sendDryRun(menit);
+            showNotification(menit ? 'Deteksi sumur kering: ' + menit + ' menit' : 'Deteksi sumur kering dimatikan', 'fa-droplet-slash');
+        });
+        document.getElementById('settingsBtn').addEventListener('click', () => { dryRunSelect.value = espDryRun || 0; });
         // Kamis 02/07/2026 15:11 - v3.7.0: toggle suara azan (native SharedPrefs; localStorage utk web/browser)
         const azanSoundToggle = document.getElementById('azanSoundToggle');
         const notifEnabledToggle = document.getElementById('notifEnabledToggle');
+        const buzzerEnabledToggle = document.getElementById('buzzerEnabledToggle');
         function loadAzanEnabled() {
-            try { return MqttAndroid.isAzanEnabled(); }
-            catch(e) { return localStorage.getItem('azanEnabled') !== '0'; }
+            try { return native.isAzanEnabled(); }
+            catch(e) { return store.getItem('azanEnabled') !== '0'; }
+        }
+        // v3.22.0: saklar per jenis notifikasi; kunci = jenis yang dikirim SanyoService
+        const JENIS_NOTIF = { water_low: 'Air hampir habis', water_high: 'Tangki hampir penuh', prayer: 'Waktu salat', timer: 'Timer selesai',
+            max_run: 'Pompa diputus (terlalu lama)', dry_run: 'Air tidak naik (sumur kering)', offline: 'Alat offline' };
+        const notifTypes = document.getElementById('notifTypes');
+        Object.entries(JENIS_NOTIF).forEach(([k, n]) => notifTypes.insertAdjacentHTML('beforeend',
+            '<div class="control-row"><span class="control-desc">' + n + '</span><label class="switch"><input type="checkbox" data-notif="' + k + '" aria-label="' + n + '"><span class="slider"></span></label></div>'));
+        notifTypes.addEventListener('change', e => {
+            try { native.setNotifType(e.target.dataset.notif, e.target.checked); } catch (err) { store.setItem('notif_' + e.target.dataset.notif, e.target.checked ? '1' : '0'); }
+        });
+        function loadNotifTypes() {
+            notifTypes.querySelectorAll('input').forEach(i => {
+                try { i.checked = native.isNotifTypeOn(i.dataset.notif); } catch (e) { i.checked = store.getItem('notif_' + i.dataset.notif) !== '0'; }
+            });
         }
         function loadNotifEnabled() {
-            try { return MqttAndroid.isNotifEnabled(); }
-            catch(e) { return localStorage.getItem('notifEnabled') !== '0'; }
+            try { return native.isNotifEnabled(); }
+            catch(e) { return store.getItem('notifEnabled') !== '0'; }
         }
-        settingsBtn.addEventListener('click', () => { demoModeToggle.checked = isDemoMode; azanSoundToggle.checked = loadAzanEnabled(); notifEnabledToggle.checked = loadNotifEnabled(); settingsModal.classList.add('show'); });
-        closeSettingsBtn.addEventListener('click', () => settingsModal.classList.remove('show'));
-        demoModeToggle.addEventListener('change', (e) => { isDemoMode = e.target.checked; updateUI(); showNotification(isDemoMode ? 'Mode Demo diaktifkan' : 'Mode Asli aktif. Panel pengujian disembunyikan.', 'fa-sliders'); });
+        // Minggu 05/07/2026 - v3.11.0: on/off buzzer ESP (native SharedPrefs; localStorage utk web/browser)
+        function loadBuzzerEnabled() {
+            try { return native.isBuzzerEnabled(); }
+            catch(e) { return store.getItem('buzzerEnabled') !== '0'; }
+        }
+        settingsBtn.addEventListener('click', () => { demoModeToggle.checked = isDemoMode; azanSoundToggle.checked = loadAzanEnabled(); notifEnabledToggle.checked = loadNotifEnabled(); loadNotifTypes(); buzzerEnabledToggle.checked = loadBuzzerEnabled(); settingsModal.classList.add('show'); });
+        function setDemoMode(on) {
+            if (on) sessionStorage.setItem('demo', '1'); else sessionStorage.removeItem('demo');
+            location.reload(); // mulai bersih: tak ada data uji coba yang ikut ke mode asli
+        }
+        demoModeToggle.addEventListener('change', (e) => setDemoMode(e.target.checked));
+        document.getElementById('exitDemoBtn').addEventListener('click', () => setDemoMode(false));
+        document.getElementById('demoSensorBtn').addEventListener('click', () => { sensorOk = !sensorOk; updateUI(); });
+        document.getElementById('demoPrayerBtn').addEventListener('click', () => {
+            demoEsp.addNotif('prayer', '🕌 Waktu Salat', 'Waktu salat telah tiba (uji coba)');
+            if (loadBuzzerEnabled()) native.sendBuzzer(5);
+        });
         azanSoundToggle.addEventListener('change', (e) => {
             const on = e.target.checked;
-            try { MqttAndroid.setAzanEnabled(on); } catch(err) { localStorage.setItem('azanEnabled', on ? '1' : '0'); }
-            showNotification(on ? 'Suara azan DIAKTIFKAN' : 'Suara azan DIMATIKAN (buzzer tetap bunyi)', 'fa-volume-' + (on ? 'high' : 'xmark'));
+            try { native.setAzanEnabled(on); } catch(err) { store.setItem('azanEnabled', on ? '1' : '0'); }
+            showNotification(on ? 'Suara azan diaktifkan' : 'Suara azan dimatikan (buzzer tetap bunyi)', 'fa-volume-' + (on ? 'high' : 'xmark'));
         });
         // Kamis 02/07/2026 15:40 - v3.8.0: toggle on/off notifikasi (riwayat in-app tetap tersimpan)
         notifEnabledToggle.addEventListener('change', (e) => {
             const on = e.target.checked;
-            try { MqttAndroid.setNotifEnabled(on); } catch(err) { localStorage.setItem('notifEnabled', on ? '1' : '0'); }
-            showNotification(on ? 'Notifikasi DIAKTIFKAN' : 'Notifikasi DIMATIKAN', 'fa-bell' + (on ? '' : '-slash'));
+            try { native.setNotifEnabled(on); } catch(err) { store.setItem('notifEnabled', on ? '1' : '0'); }
+            showNotification(on ? 'Notifikasi diaktifkan' : 'Notifikasi dimatikan', 'fa-bell' + (on ? '' : '-slash'));
+        });
+        // Minggu 05/07/2026 - v3.11.0: toggle on/off buzzer ESP + tombol tes manual
+        buzzerEnabledToggle.addEventListener('change', (e) => {
+            const on = e.target.checked;
+            try { native.setBuzzerEnabled(on); } catch(err) { store.setItem('buzzerEnabled', on ? '1' : '0'); }
+            showNotification(on ? 'Buzzer diaktifkan' : 'Buzzer dimatikan (notifikasi tetap tampil)', 'fa-volume-' + (on ? 'high' : 'xmark'));
+        });
+        document.getElementById('testBuzzerBtn').addEventListener('click', () => {
+            showNotification('Menguji buzzer...', 'fa-volume-high');
+            try { native.sendBuzzer(2); } catch(e) { showNotification('Buzzer tidak tersedia di browser', 'fa-triangle-exclamation'); }
         });
         showCodeBtn.addEventListener('click', () => codeModal.classList.add('show'));
         closeCodeBtn.addEventListener('click', () => codeModal.classList.remove('show'));
@@ -2581,30 +3144,40 @@
         document.getElementById('openAutoModeBtn').addEventListener('click', () => autoModeModal.classList.add('show'));
         document.getElementById('closeAutoModeBtn').addEventListener('click', () => autoModeModal.classList.remove('show'));
 
+        // ─── TAB BAWAH ────────────────────────────────────────────
+        document.querySelectorAll('.bottom-nav button').forEach(b => b.addEventListener('click', () => {
+            document.querySelectorAll('.bottom-nav button').forEach(x => x.classList.toggle('active', x === b));
+            document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.id === b.dataset.tab));
+            window.scrollTo(0, 0);
+        }));
+
         // ─── THEME SWITCHER ───────────────────────────────────────
         function applyTheme(t) {
-            document.body.setAttribute('data-theme', t === 'ocean' ? '' : t);
+            // gaya kartun terang memakai aturan tema Terang + data-style
+            const gaya = ['shonen', 'retro', 'desa'].includes(t);
+            document.body.setAttribute('data-theme', gaya ? 'light' : (t === 'ocean' ? '' : t));
+            if (gaya) document.body.setAttribute('data-style', t); else document.body.removeAttribute('data-style');
             document.querySelectorAll('.theme-btn').forEach(b => b.classList.toggle('active', b.dataset.theme === t));
-            localStorage.setItem('appTheme', t);
+            store.setItem('appTheme', t);
         }
         document.querySelectorAll('.theme-btn').forEach(b => b.addEventListener('click', () => applyTheme(b.dataset.theme)));
-        applyTheme(localStorage.getItem('appTheme') || 'ocean');
+        applyTheme(store.getItem('appTheme') || 'ocean');
 
         // ─── NOTIFICATION CENTER ─────────────────────────────────
         // Update: Sel 01/07/2026 [UPDATE] - v3.1.0
         var notifSelectedType = null;
 
         function loadNotifFromNative() {
-            try { return JSON.parse(MqttAndroid.getStoredNotifications()); } catch(e) { return []; }
+            try { return JSON.parse(native.getStoredNotifications()); } catch(e) { return []; }
         }
 
         function getReadSet() {
-            try { return new Set(JSON.parse(localStorage.getItem('notifReadTimes') || '[]')); } catch(e) { return new Set(); }
+            try { return new Set(JSON.parse(store.getItem('notifReadTimes') || '[]')); } catch(e) { return new Set(); }
         }
 
         function markNotifRead(time) {
             var s = getReadSet(); s.add(time);
-            localStorage.setItem('notifReadTimes', JSON.stringify([...s]));
+            store.setItem('notifReadTimes', JSON.stringify([...s]));
         }
 
         function updateNotifBadge() {
@@ -2698,7 +3271,7 @@
             updateNotifSelUI();
         });
         function deleteNotifs(times) {
-            try { MqttAndroid.deleteNotifications(JSON.stringify(times)); } catch (e) { /* web: shim handle localStorage */ }
+            try { native.deleteNotifications(JSON.stringify(times)); } catch (e) { /* web: shim handle localStorage */ }
             renderNotifList();
             updateNotifBadge();
         }
@@ -2712,8 +3285,10 @@
         document.getElementById('clearNotifsBtn').addEventListener('click', function() {
             var notifs = loadNotifFromNative();
             if (!notifs.length) return;
-            deleteNotifs(notifs.map(function(n){ return n.time; }));
-            showNotification('Semua notifikasi dihapus', 'fa-trash');
+            askConfirm('Hapus semua notifikasi?', notifs.length + ' notifikasi dihapus permanen.', function() {
+                deleteNotifs(notifs.map(function(n){ return n.time; }));
+                showNotification('Semua notifikasi dihapus', 'fa-trash');
+            });
         });
 
         // ─── REAL-TIME CLOCK ──────────────────────────────────────
@@ -2732,35 +3307,61 @@
 
         // ─── JADWAL SHALAT ────────────────────────────────────────
         var PRAYER_NAMES = ['Subuh','Dzuhur','Ashar','Maghrib','Isya'];
-        var prayerTimes = JSON.parse(localStorage.getItem('prayerTimes') || '{}');
+        var prayerTimes = JSON.parse(store.getItem('prayerTimes') || '{}');
         var lastPrayerFiredJS = '';
 
         function renderPrayerTimes() {
             var list = document.getElementById('prayerList');
             if (!list) return;
             var now = new Date(); var hh = String(now.getHours()).padStart(2,'0'); var mm = String(now.getMinutes()).padStart(2,'0'); var nowStr = hh+':'+mm;
-            // find next prayer
-            var nextPrayer = '';
-            for (var i = 0; i < PRAYER_NAMES.length; i++) {
-                var t = prayerTimes[PRAYER_NAMES[i]] || '';
-                if (t && t > nowStr) { nextPrayer = PRAYER_NAMES[i]; break; }
-            }
+            var next = nextPrayerName(nowStr);
             list.innerHTML = PRAYER_NAMES.map(function(n) {
                 var val = prayerTimes[n] || '--:--';
-                var badge = n === nextPrayer ? '<span class="prayer-next-badge">Berikutnya</span>' : '';
-                return '<div class="prayer-row">'+
-                    '<span class="prayer-name">'+n+'</span>'+
+                var cls = n === next ? ' next' : (prayerTimes[n] && prayerTimes[n] <= nowStr ? ' lewat' : '');
+                return '<div class="prayer-row' + cls + '">'+
+                    '<span class="prayer-name"><i class="fa-solid ' + PRAYER_ICONS[n] + '"></i>' + n + '</span>'+
                     '<input type="time" class="prayer-time-input" value="'+val+'" data-prayer="'+n+'" onchange="updatePrayerTime(this.dataset.prayer, this.value)">'+
-                    badge+
                 '</div>';
             }).join('');
+            renderPrayerHero();
         }
+
+        var PRAYER_ICONS = { Subuh: 'fa-cloud-moon', Dzuhur: 'fa-sun', Ashar: 'fa-cloud-sun', Maghrib: 'fa-mountain-sun', Isya: 'fa-moon' };
+
+        // Salat berikutnya; lewat Isya berarti Subuh besok.
+        function nextPrayerName(nowStr) {
+            var ada = PRAYER_NAMES.filter(n => prayerTimes[n]);
+            return ada.find(n => prayerTimes[n] > nowStr) || ada[0] || '';
+        }
+
+        function renderPrayerHero() {
+            var el = document.getElementById('prayerHero');
+            var now = new Date(), nowStr = now.toTimeString().slice(0, 5);
+            var next = nextPrayerName(nowStr);
+            if (!next) { el.innerHTML = ''; return; }
+            var menit = t => +t.slice(0, 2) * 60 + +t.slice(3);
+            var ada = PRAYER_NAMES.filter(n => prayerTimes[n]);
+            var prev = ada[(ada.indexOf(next) + ada.length - 1) % ada.length];
+            var sisa = (menit(prayerTimes[next]) - menit(nowStr) + 1440) % 1440;
+            var jarak = (menit(prayerTimes[next]) - menit(prayerTimes[prev]) + 1440) % 1440 || 1440;
+            var persen = Math.max(0, Math.min(100, 100 - sisa / jarak * 100));
+            var lama = (sisa >= 60 ? Math.floor(sisa / 60) + ' jam ' : '') + (sisa % 60) + ' menit lagi';
+            el.innerHTML = '<div class="prayer-hero"><i class="fa-solid ' + PRAYER_ICONS[next] + '"></i>' +
+                '<small>Salat berikutnya</small><div class="ph-main"><b>' + next + '</b><span class="ph-time">' + prayerTimes[next] + '</span></div>' +
+                '<div class="ph-left">' + lama + '</div><div class="ph-bar"><span style="width:' + persen.toFixed(0) + '%"></span></div></div>';
+        }
+        // daftar ikut digambar ulang hanya saat salat berikutnya berganti, supaya input jam tak terganggu
+        var lastNext = '';
+        setInterval(() => {
+            var n = nextPrayerName(new Date().toTimeString().slice(0, 5));
+            if (n !== lastNext) { lastNext = n; renderPrayerTimes(); } else renderPrayerHero();
+        }, 20000);
 
         function updatePrayerTime(name, val) {
             prayerTimes[name] = val;
-            localStorage.setItem('prayerTimes', JSON.stringify(prayerTimes));
+            store.setItem('prayerTimes', JSON.stringify(prayerTimes));
             renderPrayerTimes();
-            try { MqttAndroid.savePrayerTimes(JSON.stringify(prayerTimes)); } catch(e) {}
+            try { native.savePrayerTimes(JSON.stringify(prayerTimes)); } catch(e) {}
         }
 
         function fetchPrayerTimes() {
@@ -2776,14 +3377,14 @@
                 fetch(url).then(function(r){ return r.json(); }).then(function(d){
                     var t = d.data.timings;
                     prayerTimes = { Subuh: t.Fajr.substring(0,5), Dzuhur: t.Dhuhr.substring(0,5), Ashar: t.Asr.substring(0,5), Maghrib: t.Maghrib.substring(0,5), Isya: t.Isha.substring(0,5) };
-                    localStorage.setItem('prayerTimes', JSON.stringify(prayerTimes));
+                    store.setItem('prayerTimes', JSON.stringify(prayerTimes));
                     renderPrayerTimes();
-                    try { MqttAndroid.savePrayerTimes(JSON.stringify(prayerTimes)); } catch(e) {}
+                    try { native.savePrayerTimes(JSON.stringify(prayerTimes)); } catch(e) {}
                     // v3.10.0: terapkan lagi offset "Geser Semua Jadwal" tersimpan ke jadwal GPS baru ini
                     var offset = getPrayerShiftOffset();
                     if (offset !== 0) shiftAllPrayerTimes(offset);
-                    showNotification('Jadwal shalat diperbarui!' + (offset !== 0 ? ' (offset ' + (offset>0?'+':'') + offset + ' mnt diterapkan)' : ''), 'fa-mosque');
-                }).catch(function(){ showNotification('Gagal ambil jadwal shalat', 'fa-triangle-exclamation'); });
+                    showNotification('Jadwal salat diperbarui!' + (offset !== 0 ? ' (offset ' + (offset>0?'+':'') + offset + ' mnt diterapkan)' : ''), 'fa-mosque');
+                }).catch(function(){ showNotification('Gagal ambil jadwal salat', 'fa-triangle-exclamation'); });
             }, function(){ showNotification('Izin GPS ditolak', 'fa-location-dot'); });
         }
 
@@ -2793,7 +3394,7 @@
                 if (t && t === nowStr && lastPrayerFiredJS !== n+'_'+nowStr) {
                     lastPrayerFiredJS = n+'_'+nowStr;
                     showNotification('Waktu '+n+' — '+nowStr+' WIB', 'fa-mosque');
-                    try { MqttAndroid.sendBuzzer(5); } catch(e) {}
+                    if (loadBuzzerEnabled()) { try { native.sendBuzzer(5); } catch(e) {} }
                 }
             });
         }
@@ -2805,14 +3406,17 @@
         // Kamis 02/07/2026 16:40 - v3.10.0: offset disimpan persisten (localStorage) & dipakai lagi
         // otomatis tiap "Auto Lokasi" ambil jadwal GPS baru, supaya geseran tidak hilang.
         var PRAYER_SHIFT_KEY = 'prayerShiftOffset';
-        function getPrayerShiftOffset() { return parseInt(localStorage.getItem(PRAYER_SHIFT_KEY)) || 0; }
-        function setPrayerShiftOffset(v) { localStorage.setItem(PRAYER_SHIFT_KEY, v); }
+        function getPrayerShiftOffset() { return parseInt(store.getItem(PRAYER_SHIFT_KEY)) || 0; }
+        function setPrayerShiftOffset(v) { store.setItem(PRAYER_SHIFT_KEY, v); }
         function renderPrayerShiftLabel() {
+            var offset = getPrayerShiftOffset();
+            // Jumat 10/07/2026 - v3.12.0: isi kolom = offset yang benar-benar tersimpan, bukan kosong.
+            var input = document.getElementById('prayerShiftInput');
+            if (input) input.value = offset !== 0 ? offset : '';
             var el = document.getElementById('prayerShiftLabel');
             if (!el) return;
-            var offset = getPrayerShiftOffset();
             el.innerText = offset !== 0
-                ? 'Offset tersimpan: ' + (offset > 0 ? '+' : '') + offset + ' menit (otomatis dipakai lagi tiap Auto Lokasi)'
+                ? 'Geseran tersimpan: ' + (offset > 0 ? '+' : '') + offset + ' menit (dipakai lagi tiap Auto Lokasi)'
                 : '';
         }
         function shiftAllPrayerTimes(deltaMin) {
@@ -2825,19 +3429,161 @@
                 var mm = String(total % 60).padStart(2, '0');
                 prayerTimes[n] = hh + ':' + mm;
             });
-            localStorage.setItem('prayerTimes', JSON.stringify(prayerTimes));
+            store.setItem('prayerTimes', JSON.stringify(prayerTimes));
             renderPrayerTimes();
-            try { MqttAndroid.savePrayerTimes(JSON.stringify(prayerTimes)); } catch(e) {}
+            try { native.savePrayerTimes(JSON.stringify(prayerTimes)); } catch(e) {}
         }
         document.getElementById('applyPrayerShiftBtn').addEventListener('click', function() {
             var input = document.getElementById('prayerShiftInput');
-            var delta = parseInt(input.value);
-            if (isNaN(delta) || delta === 0) { showNotification('Isi jumlah menit dulu (boleh minus)', 'fa-triangle-exclamation'); return; }
-            setPrayerShiftOffset(getPrayerShiftOffset() + delta); // akumulasi — dipakai lagi tiap fetch GPS baru
+            var newTotal = parseInt(input.value) || 0;
+            var oldTotal = getPrayerShiftOffset();
+            var delta = newTotal - oldTotal;
+            if (delta === 0) { showNotification('Offset sama seperti sebelumnya', 'fa-triangle-exclamation'); return; }
+            setPrayerShiftOffset(newTotal); // absolut, bukan akumulasi — dipakai lagi tiap fetch GPS baru
             shiftAllPrayerTimes(delta);
             renderPrayerShiftLabel();
-            showNotification('Semua jadwal solat digeser ' + (delta > 0 ? '+' : '') + delta + ' menit (tersimpan)', 'fa-clock-rotate-left');
-            input.value = '';
+            showNotification('Offset jadwal salat diatur ke ' + (newTotal > 0 ? '+' : '') + newTotal + ' menit (tersimpan)', 'fa-clock-rotate-left');
+        });
+
+        // ─── TIMER CEPAT & BATAS LAMA POMPA ───────────────────────
+        const NEED_FW = 'Perlu update firmware alat (2.11.0)';
+        function updateTimerUI() {
+            const supported = isOnline && espTimerLeft !== null;
+            document.getElementById('timerRow').classList.toggle('off', !supported);
+            document.getElementById('timerNote').innerText =
+                supported && espTimerLeft > 0 ? 'Mati otomatis dalam ' + Math.floor(espTimerLeft / 60) + ':' + String(espTimerLeft % 60).padStart(2, '0')
+                : isOnline && espTimerLeft === null ? NEED_FW : '';
+            // alat baru pertama kali lapor belum punya batas: teruskan pilihan di HP ini
+            if (supported && espMaxRun === 0 && !maxRunSynced) {
+                maxRunSynced = true;
+                const want = loadMaxRun();
+                if (want > 0) native.sendMaxRun(want);
+            }
+        }
+        function loadMaxRun() {
+            try { return native.getMaxRun(); } catch (e) { return parseInt(store.getItem('maxRun')) || 0; }
+        }
+        document.querySelectorAll('[data-timer]').forEach(b => b.addEventListener('click', () => {
+            if (!isOnline || espTimerLeft === null) { showNotification(isOnline ? NEED_FW : 'Alat sedang offline', 'fa-stopwatch'); return; }
+            const menit = parseInt(b.dataset.timer);
+            try { native.sendTimer(menit); showNotification('Pompa nyala ' + menit + ' menit', 'fa-stopwatch'); } catch (e) { }
+        }));
+        document.getElementById('maxRunSelect').addEventListener('change', (e) => {
+            const menit = parseInt(e.target.value);
+            try { native.setMaxRun(menit); } catch (err) { store.setItem('maxRun', menit); }
+            if (isOnline && espTimerLeft !== null) native.sendMaxRun(menit);
+            showNotification(menit ? 'Pompa diputus setelah ' + menit + ' menit' : 'Batas lama pompa dimatikan', 'fa-hourglass-half');
+        });
+        settingsBtn.addEventListener('click', () => {
+            document.getElementById('maxRunSelect').value = espTimerLeft !== null && espMaxRun !== null ? espMaxRun : loadMaxRun();
+        });
+
+        // ─── RIWAYAT ──────────────────────────────────────────────
+        let rentangJam = 24;
+        function renderHistory() {
+            let h;
+            try { h = JSON.parse(native.getHistory()); } catch (e) { h = {}; }
+            const sessions = h.sessions || [], samples = h.samples || [];
+            const jam = t => new Date(t).toTimeString().slice(0, 5);
+            const lama = ms => ms < 60000 ? Math.round(ms / 1000) + ' dtk' : Math.round(ms / 60000) + ' mnt';
+            const today = new Date().setHours(0, 0, 0, 0);
+            const hariIni = sessions.filter(s => s.off >= today);
+            const total = hariIni.reduce((a, s) => a + s.off - Math.max(s.on, today), 0);
+
+            let chart = '<div class="empty-note"><i class="fa-solid fa-chart-line"></i>Grafik muncul setelah beberapa menit terhubung</div>';
+            const since = Date.now() - rentangJam * 3600000;
+            const pts = samples.filter(p => p.t >= since);
+            if (pts.length > 1) {
+                const t0 = pts[0].t, span = pts[pts.length - 1].t - t0 || 1;
+                const jamAtau = t => rentangJam > 24 ? new Date(t).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }) : jam(t);
+                const line = pts.map(p => ((p.t - t0) / span * 300).toFixed(1) + ',' + (100 - p.level)).join(' ');
+                chart = '<div class="chart-wrap"><div class="chart-y"><span>100%</span><span>50%</span><span>0%</span></div><svg viewBox="0 0 300 100" preserveAspectRatio="none" class="chart" role="img" aria-label="Grafik ketinggian air">' +
+                    '<path d="M0,25H300 M0,50H300 M0,75H300" class="grid"/><polygon class="area" points="0,100 ' + line + ' 300,100"/><polyline points="' + line + '"/></svg></div>' +
+                    '<div class="chart-axis"><span>' + jamAtau(t0) + '</span><span>' + (rentangJam > 24 ? 'Tanggal' : 'Jam') + '</span><span>' + jamAtau(pts[pts.length - 1].t) + '</span></div>';
+            }
+            const rows = sessions.slice(-10).reverse().map(s =>
+                '<div class="prayer-row"><span class="prayer-name">' + new Date(s.on).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }) + '</span>' +
+                '<span>' + jam(s.on) + ' - ' + (s.open ? 'sekarang' : jam(s.off)) + '</span><span class="prayer-next-badge">' + lama(s.off - s.on) + '</span></div>').join('');
+            const days = h.days || {};
+            const kunci = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+            const minggu = [6, 5, 4, 3, 2, 1, 0].map(i => { const d = new Date(); d.setDate(d.getDate() - i); return { d, ms: days[kunci(d)] || 0 }; });
+            const puncak = Math.max(1, ...minggu.map(x => x.ms));
+            const batang = minggu.map(x => '<div>' + (x.ms ? Math.round(x.ms / 60000) : '') +
+                '<span style="height:' + (x.ms / puncak * 70) + '%"></span>' + x.d.toLocaleDateString('id-ID', { weekday: 'short' }) + '</div>').join('');
+            const bulan = kunci(new Date()).slice(0, 7);
+            const jamBulan = Object.entries(days).filter(([k]) => k.startsWith(bulan)).reduce((a, [, v]) => a + v, 0) / 3600000;
+            const watt = +(store.getItem('pumpWatt') || 250), tarif = +(store.getItem('tarifKwh') || 1445);
+            const kwh = jamBulan * watt / 1000;
+            const rentang = [[6, '6 jam'], [24, '24 jam'], [168, '7 hari']].map(([j, n]) =>
+                '<button type="button" class="btn-sm' + (j === rentangJam ? ' btn-purple' : '') + '" data-rentang="' + j + '">' + n + '</button>').join('');
+            document.getElementById('historyBody').innerHTML =
+                '<div class="stat-grid"><div><b>' + lama(total) + '</b><span>Pompa hari ini</span></div><div><b>' + hariIni.length + ' kali</b><span>Menyala hari ini</span></div></div>' +
+                '<div class="section-label">Ketinggian air</div><div class="rentang">' + rentang + '</div>' + chart +
+                '<div class="section-label">Menit pompa per hari</div><div class="minggu">' + batang + '</div>' +
+                '<div class="section-label">Perkiraan biaya listrik bulan ini</div>' +
+                '<div class="stat-grid"><div><b>Rp ' + Math.round(kwh * tarif).toLocaleString('id-ID') + '</b><span>' + jamBulan.toFixed(1) + ' jam pompa</span></div><div><b>' + kwh.toFixed(2) + ' kWh</b><span>Pemakaian listrik</span></div></div>' +
+                '<div class="biaya-form"><label>Daya pompa (watt)<input type="number" min="1" data-biaya="pumpWatt" value="' + watt + '"></label><label>Tarif per kWh (Rp)<input type="number" min="1" data-biaya="tarifKwh" value="' + tarif + '"></label></div>' +
+                '<div class="section-label">10 pemakaian terakhir</div>' + (rows || '<div class="empty-note">Belum ada catatan</div>');
+        }
+        const historyModal = document.getElementById('historyModal');
+        historyModal.addEventListener('click', e => { const b = e.target.closest('[data-rentang]'); if (b) { rentangJam = +b.dataset.rentang; renderHistory(); } });
+        historyModal.addEventListener('change', e => { const k = e.target.dataset.biaya; if (k && +e.target.value > 0) { store.setItem(k, e.target.value); renderHistory(); } });
+        document.getElementById('openHistoryBtn').addEventListener('click', renderHistory);
+
+        // ─── UPDATE APLIKASI ──────────────────────────────────────
+        const RELEASE_API = 'https://api.github.com/repos/rynnn10/Smart-Sanyo-Control/releases/latest';
+        // Riwayat pembaruan; textContent supaya catatan tidak pernah dibaca sebagai HTML
+        const riwayatModal = document.getElementById('riwayatModal');
+        function tampilRiwayat(jenis) {
+            const list = document.getElementById('riwayatList');
+            list.textContent = '';
+            list.scrollTop = 0;
+            riwayatModal.querySelectorAll('[data-riwayat]').forEach(b => b.className = 'btn ' + (b.dataset.riwayat === jenis ? 'btn-solid-cyan' : 'btn-ghost'));
+            RIWAYAT[jenis].forEach(r => {
+                const judul = document.createElement('div');
+                judul.style.cssText = 'font-weight:800;color:var(--accent-cyan);margin:12px 0 4px;';
+                judul.textContent = 'v' + r.versi + ' · ' + r.tanggal;
+                list.append(judul);
+                r.catatan.forEach(t => { const d = document.createElement('div'); d.textContent = '• ' + t; list.append(d); });
+            });
+        }
+        document.getElementById('riwayatBtn').addEventListener('click', () => { tampilRiwayat('app'); riwayatModal.classList.add('show'); });
+        document.getElementById('closeRiwayatBtn').addEventListener('click', () => riwayatModal.classList.remove('show'));
+        riwayatModal.querySelectorAll('[data-riwayat]').forEach(b => b.addEventListener('click', () => tampilRiwayat(b.dataset.riwayat)));
+
+        const updateModal = document.getElementById('updateModal');
+        let updateUrl = null;
+        function newerThan(a, b) {
+            const x = a.split('.').map(Number), y = b.split('.').map(Number);
+            for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0);
+            return false;
+        }
+        async function checkUpdate(manual) {
+            let current;
+            try { current = native.getVersion(); } catch (e) { if (manual) showNotification('Hanya di aplikasi Android', 'fa-cloud'); return; }
+            try {
+                let rel = { tag_name: 'v9.9.9', body: '- Contoh catatan perubahan (mode uji coba)', assets: [{ name: 'contoh.apk' }] };
+                if (!DEMO) {
+                    const res = await fetch(RELEASE_API, { cache: 'no-store' });
+                    if (res.status === 404) rel = null;
+                    else if (!res.ok) throw new Error(res.status);
+                    else rel = await res.json();
+                }
+                const version = rel ? rel.tag_name.replace(/^v/, '') : '';
+                const apk = rel && (rel.assets || []).find(a => a.name.endsWith('.apk'));
+                if (!apk || !newerThan(version, current)) { if (manual) showNotification('Sudah versi terbaru (' + current + ')', 'fa-circle-check'); return; }
+                updateUrl = apk.browser_download_url;
+                document.getElementById('updateTitle').innerText = 'Versi ' + version + ' tersedia';
+                document.getElementById('updateNotes').textContent = rel.body || '';
+                updateModal.classList.add('show');
+            } catch (e) { if (manual) showNotification('Gagal cek update', 'fa-triangle-exclamation'); }
+        }
+        document.getElementById('checkUpdateBtn').addEventListener('click', () => { settingsModal.classList.remove('show'); checkUpdate(true); });
+        document.getElementById('laterUpdateBtn').addEventListener('click', () => updateModal.classList.remove('show'));
+        document.getElementById('doUpdateBtn').addEventListener('click', () => {
+            updateModal.classList.remove('show');
+            showNotification(DEMO ? 'Mode uji coba: tidak mengunduh' : 'Mengunduh update...', 'fa-cloud-arrow-down');
+            if (!DEMO) native.installUpdate(updateUrl);
         });
 
         // ─── SPLASH EFEK AIR TUMPAH ───────────────────────────────
@@ -2906,9 +3652,14 @@
             updateUI();
             updateNotifBadge();
             // ponytail: panggil native Android MQTT — JS WebSocket dihapus, semua via MqttAndroid bridge
-            try { if (typeof MqttAndroid !== 'undefined') MqttAndroid.connect(); } catch (e) { console.error('MqttAndroid not ready', e); }
-            // Update: Kamis 02/07/2026 16:40 - v3.10.0
-            document.getElementById('buildTimestamp').innerText = 'Kamis 02/07/2026 - v3.10.0';
+            try { if (DEMO || typeof MqttAndroid !== 'undefined') native.connect(); } catch (e) { console.error('MqttAndroid not ready', e); }
+            // Minggu 05/07/2026 - v3.11.1: auto Lokasi + offset tersimpan jalan sendiri tiap app dibuka
+            // (buka biasa maupun buka setelah update — keduanya cuma "app dibuka"). fetchPrayerTimes()
+            // sudah reapply offset & munculkan notifikasi sendiri, tinggal dipanggil di sini.
+            fetchPrayerTimes();
+            if (!DEMO) checkUpdate(false);
+            // Update: Sabtu 11/07/2026 - v3.16.0
+            document.getElementById('buildTimestamp').innerText = 'Rabu 30/12/2026';
         };
     </script>
 </body>

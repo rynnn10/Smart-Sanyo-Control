@@ -22,3 +22,6 @@ debug.keystore
 *.keystore
 
 node_modules
+
+# OTA publish local state (fingerprint cache, bukan rahasia tapi tak perlu di-commit)
+.ota-publish-state.json

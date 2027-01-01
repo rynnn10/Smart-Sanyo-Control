@@ -13,6 +13,11 @@ package com.example
 // v3.7.0 (Kamis 02/07/2026 15:11): toggle on/off suara azan — guard di playAdzan(), buzzer ESP tetap
 // v3.8.0 (Kamis 02/07/2026 15:40): toggle on/off notifikasi; stopAzan() dari tombol notif "Matikan Azan"
 //   & tombol volume HP (MediaSession remote VolumeProvider) — berlaku sekali itu, tak sentuh setelan
+// v3.12.0 (Jumat 10/07/2026): fix akar azan dobel — guard firePrayer() diganti per (nama,MENIT)
+//   jadi per (nama,HARI); guard lama jebol saat offset jadwal solat digeser ulang setelah azan tiba
+// v3.15.0 (Jumat 10/07/2026): fix akar tombol volume belum bisa matikan azan saat app lagi
+//   dibuka (foreground) — Activity window mencuri tombol volume duluan, MediaSession remote
+//   VolumeProvider di service tak pernah terpanggil. azanPlaying flag + MainActivity.dispatchKeyEvent()
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -42,6 +47,9 @@ class SanyoService : Service() {
         const val PREF_PRAYER        = "prayer_times"
         const val KEY_AZAN_ENABLED   = "azan_enabled" // Kamis 02/07/2026 15:11 - v3.7.0: on/off suara azan
         const val KEY_NOTIF_ENABLED  = "notif_enabled" // Kamis 02/07/2026 15:40 - v3.8.0: on/off notifikasi
+        const val KEY_BUZZER_ENABLED = "buzzer_enabled" // Minggu 05/07/2026 - v3.11.0: on/off buzzer ESP
+        const val KEY_MAX_RUN        = "max_run_min" // v3.18.0: pemutus pompa (menit, 0 = mati)
+        const val PREF_HISTORY       = "pump_history"
         const val PREF_NOTIF_HISTORY = "notif_history"
         const val NOTIF_HISTORY_KEY  = "notifs_json"
         const val ACTION_PLAY_AZAN   = "com.example.PLAY_AZAN"
@@ -49,6 +57,17 @@ class SanyoService : Service() {
         const val EXTRA_PRAYER_NAME  = "prayer_name"
         const val ACTION_RELAY_CANCEL = "com.example.RELAY_CANCEL" // tombol "Batal" di notif air
         const val EXTRA_CANCEL_TYPE   = "cancel_type"              // "water_low" | "water_high"
+        const val ACTION_TOGGLE_PUMP  = "com.example.TOGGLE_PUMP"  // tombol di widget layar utama
+        private const val OFFLINE_MS  = 600_000L
+        // Jumat 10/07/2026 - v3.15.0: dibaca MainActivity.dispatchKeyEvent() — MediaSession
+        // remote VolumeProvider di bawah cuma kena kalau TIDAK ada Activity foreground yang
+        // mencuri tombol volume lebih dulu. Saat app sedang dibuka (kasus paling umum saat
+        // azan bunyi), Activity window Android menangkap tombol volume duluan dan langsung
+        // menyetel volume STREAM_MUSIC secara default (karena azan memang sedang main di situ)
+        // — VolumeProvider di service tak pernah terpanggil. Flag ini kasih MainActivity cara
+        // tahu "azan sedang main" tanpa perlu bind ke service, lalu ia yang stop duluan.
+        @Volatile var azanPlaying = false
+
         private const val TAG             = "SanyoService"
         private const val BROKER          = "tcp://broker.emqx.io:1883"
         private const val TOPIC_STATUS    = "smartsanyo/riyan123/status"
@@ -61,6 +80,13 @@ class SanyoService : Service() {
     private var azanSession: android.media.session.MediaSession? = null // v3.8.0: tangkap tombol volume utk stop azan
     private val handler = Handler(Looper.getMainLooper())
     private var lastPrayerFired = ""
+    private var pumpLog: PumpHistory.Log? = null
+    private var lastHistorySave = 0L
+    private var lastPumpOn = false
+    private var lastCutAt = 0L
+    private var volumeAzan: android.content.BroadcastReceiver? = null
+    private var lastStatusAt = System.currentTimeMillis()
+    private var offlineNotified = false
     private val prayerNames = listOf("Subuh", "Dzuhur", "Ashar", "Maghrib", "Isya")
     // Dedupe notifLog dari ESP vs notifikasi lokal (mis. checkPrayer() sendiri) —
     // kunci "type_menit", in-memory saja (volatile kalau service restart, sama seperti lastPrayerFired).
@@ -74,6 +100,7 @@ class SanyoService : Service() {
     private val prayerRunnable = object : Runnable {
         override fun run() {
             checkPrayer()
+            checkOffline()
             handler.postDelayed(this, PRAYER_INTERVAL)
         }
     }
@@ -97,6 +124,8 @@ class SanyoService : Service() {
             handleRelayCancel(intent.getStringExtra(EXTRA_CANCEL_TYPE) ?: "")
         } else if (intent?.action == ACTION_STOP_AZAN) {
             stopAzan() // v3.8.0: dari tombol notif "Matikan Azan" atau tombol volume HP
+        } else if (intent?.action == ACTION_TOGGLE_PUMP) {
+            togglePump()
         }
         return START_STICKY
     }
@@ -122,10 +151,28 @@ class SanyoService : Service() {
     }.start()
     override fun onBind(intent: Intent?): IBinder? = null
 
+    // Tombol widget: balik keadaan terakhir yang diketahui; status basi tidak ditebak.
+    private fun togglePump() {
+        val w = getSharedPreferences(SanyoWidget.PREF, Context.MODE_PRIVATE)
+        if (System.currentTimeMillis() - w.getLong("at", 0L) > 90_000) {
+            android.widget.Toast.makeText(this, "Alat belum terhubung, buka aplikasi dulu", android.widget.Toast.LENGTH_SHORT).show()
+            return
+        }
+        publishOverride(if (w.getBoolean("pump", false)) "OFF" else "ON")
+    }
+
+    private fun checkOffline() {
+        if (offlineNotified || mqttClient?.isConnected != true) return // HP sendiri tanpa internet: jangan salahkan alat
+        if (System.currentTimeMillis() - lastStatusAt < OFFLINE_MS) return
+        offlineNotified = true
+        notify(NOTIF_WATER, "📡 Alat Offline", "Tidak ada kabar dari alat lebih dari 10 menit. Cek listrik dan WiFi.", "offline")
+    }
+
     override fun onDestroy() {
         handler.removeCallbacks(prayerRunnable)
         try { mqttClient?.disconnect(); mqttClient?.close() } catch (_: Exception) {}
         try { adzanPlayer?.release() } catch (_: Exception) {}
+        azanPlaying = false
         releaseAzanSession()
         super.onDestroy()
     }
@@ -155,6 +202,7 @@ class SanyoService : Service() {
                     it.setCallback(mqttCallback)
                     it.connect(opts)
                     it.subscribe(TOPIC_STATUS, 0)
+                    lastStatusAt = System.currentTimeMillis() // hitung 10 menit dari sambungan ini
                     Log.d(TAG, "MQTT connected")
                 }
             } catch (e: Exception) {
@@ -176,7 +224,35 @@ class SanyoService : Service() {
                 AzanScheduler.scheduleAll(this) // jadwal solat berubah → pasang ulang alarm exact
             }
             json.optJSONArray("notifLog")?.let { mergeNotifLog(it) }
+            if (json.has("pumpStatus")) {
+                lastStatusAt = System.currentTimeMillis()
+                offlineNotified = false
+                recordPump(json)
+                val level = if (json.optBoolean("sensorOk", true) && json.has("waterLevel")) json.optInt("waterLevel") else -1
+                SanyoWidget.update(this, level, json.optBoolean("pumpStatus"))
+            }
         } catch (_: Exception) {}
+    }
+
+    // v3.18.0: catat riwayat + pemutus lama menyala (juga jalan untuk firmware lama).
+    private fun recordPump(json: org.json.JSONObject) {
+        val prefs = getSharedPreferences(PREF_HISTORY, Context.MODE_PRIVATE)
+        val log = pumpLog ?: PumpHistory.fromJson(prefs.getString("json", null)).also { pumpLog = it }
+        val on = json.optBoolean("pumpStatus")
+        val level = if (json.optBoolean("sensorOk", true) && json.has("waterLevel")) json.optInt("waterLevel") else null
+        val now = System.currentTimeMillis()
+        val onFor = PumpHistory.track(log, now, on, level)
+        if (on != lastPumpOn || now - lastHistorySave > 30_000) {
+            lastPumpOn = on; lastHistorySave = now
+            prefs.edit().putString("json", PumpHistory.toJson(log)).apply()
+        }
+        val max = getSharedPreferences(PREF_PRAYER, Context.MODE_PRIVATE).getInt(KEY_MAX_RUN, 0)
+        if (max > 0 && onFor >= max * 60_000L && now - lastCutAt > 60_000) {
+            lastCutAt = now
+            publishOverride("OFF", "OFFENABLED_") // auto ON dimatikan supaya tak langsung hidup lagi
+            markSeen(seenKey("max_run", now / 1000))
+            notify(NOTIF_WATER, "⏱️ Pompa Diputus", "Menyala lebih dari $max menit. Batas hidup otomatis dimatikan.", "max_run")
+        }
     }
 
     private fun mergeNotifLog(arr: org.json.JSONArray) {
@@ -193,6 +269,9 @@ class SanyoService : Service() {
                 "water_low"  -> "⚠️ Air Hampir Habis!"
                 "water_high" -> "💧 Tangki Hampir Penuh"
                 "prayer"     -> "🕌 Waktu Solat"
+                "timer"      -> "⏱️ Timer Selesai"
+                "max_run"    -> "⏱️ Pompa Diputus"
+                "dry_run"    -> "🚱 Air Tidak Naik"
                 else -> "Notifikasi"
             }
             val id = if (type == "prayer") NOTIF_PRAYER else NOTIF_WATER
@@ -223,18 +302,32 @@ class SanyoService : Service() {
     }
 
     // Satu pintu bunyi azan — dipakai checkPrayer() (handler) & alarm exact (onStartCommand).
-    // Guard lastPrayerFired per (nama, menit) cegah dobel walau kedua jalur menembak barengan.
+    // Jumat 10/07/2026 - v3.12.0: guard per (nama, HARI) bukan per menit — akar masalah azan
+    // dobel: fetchPrayerTimes() jalan tiap app dibuka (v3.11.1) lalu reapply offset tersimpan
+    // (v3.10.0) menggeser jadwal MAJU, prayerTimes baru itu disiarkan ulang ke ESP → app terima
+    // via onStatus() → AzanScheduler.scheduleAll() pasang alarm exact BARU hari itu juga (karena
+    // waktu barunya masih di masa depan relatif "sekarang"), padahal solat itu sudah azan duluan
+    // di jam lamanya. Guard menit lama cuma cegah dobel di menit yang SAMA, tak menutup celah
+    // ini. Guard harian menutup total: sekali azan utk satu nama solat per hari, titik.
     private fun firePrayer(name: String) {
         val cal = java.util.Calendar.getInstance()
+        val today = "%04d%02d%02d".format(
+            cal.get(java.util.Calendar.YEAR),
+            cal.get(java.util.Calendar.MONTH),
+            cal.get(java.util.Calendar.DAY_OF_MONTH)
+        )
+        if (lastPrayerFired == "${name}_$today") return
+        lastPrayerFired = "${name}_$today"
         val now = "%02d:%02d".format(
             cal.get(java.util.Calendar.HOUR_OF_DAY),
             cal.get(java.util.Calendar.MINUTE)
         )
-        if (lastPrayerFired == "${name}_$now") return
-        lastPrayerFired = "${name}_$now"
         notify(NOTIF_PRAYER, "🕌 Waktu $name", "Waktu $name telah tiba — $now WIB", "prayer")
         markSeen(seenKey("prayer", System.currentTimeMillis() / 1000)) // cegah dobel saat notifLog ESP tiba
-        publish("BUZZER_5")
+        // Minggu 05/07/2026 - v3.11.0: hormati toggle on/off buzzer
+        if (getSharedPreferences(PREF_PRAYER, Context.MODE_PRIVATE).getBoolean(KEY_BUZZER_ENABLED, true)) {
+            publish("BUZZER_5")
+        }
         playAdzan()
         Log.d(TAG, "Prayer: $name at $now — buzzer + azan")
     }
@@ -264,34 +357,43 @@ class SanyoService : Service() {
                 )
                 setDataSource(afd.fileDescriptor, afd.startOffset, afd.length)
                 afd.close()
-                setOnCompletionListener { it.release(); adzanPlayer = null; releaseAzanSession() }
+                setOnCompletionListener { it.release(); adzanPlayer = null; azanPlaying = false; releaseAzanSession() }
                 prepare()
                 start()
             }
+            azanPlaying = true
             setupAzanVolumeCatcher() // v3.8.0: tekan tombol volume apa pun → stop azan (walau app di background)
         } catch (e: Exception) { Log.e(TAG, "azan play error: ${e.message}") }
     }
 
-    /** v3.8.0 (Kamis 02/07/2026 15:40): MediaSession dgn remote VolumeProvider — saat azan main,
-     *  tekan tombol volume (naik/turun) langsung STOP azan, bukan ubah volume. Jalan di background.
-     *  ponytail: bila app media lain sedang prioritas, tombol volume bisa tak dirutekan ke sini —
-     *  itu batasan Android; tombol "Matikan Azan" di notifikasi tetap jalur andal. */
+    // v3.22.0 (pola proyek dashboard IoT): tombol volume apa pun mematikan azan tanpa pengaturan apa pun.
+    // Dua jalur: perubahan volume, dan sesi media ber-volume sendiri (menerima tombol saat layar mati atau
+    // volume mentok). Sesi WAJIB berstatus "sedang memutar", tanpa itu Android tak mengirim tombol ke sini.
     private fun setupAzanVolumeCatcher() {
         try {
             releaseAzanSession()
-            val vp = object : android.media.VolumeProvider(
-                android.media.VolumeProvider.VOLUME_CONTROL_RELATIVE, 100, 50
-            ) {
-                override fun onAdjustVolume(direction: Int) { handler.post { stopAzan() } }
+            volumeAzan = object : android.content.BroadcastReceiver() {
+                override fun onReceive(c: Context, i: Intent) { stopAzan() }
+            }.also {
+                androidx.core.content.ContextCompat.registerReceiver(this, it,
+                    android.content.IntentFilter("android.media.VOLUME_CHANGED_ACTION"),
+                    androidx.core.content.ContextCompat.RECEIVER_EXPORTED)
             }
             azanSession = android.media.session.MediaSession(this, "azan").apply {
-                setPlaybackToRemote(vp)
+                setCallback(object : android.media.session.MediaSession.Callback() {}, handler)
+                setPlaybackToRemote(object : android.media.VolumeProvider(VOLUME_CONTROL_RELATIVE, 2, 1) {
+                    override fun onAdjustVolume(direction: Int) { if (direction != 0) handler.post { stopAzan() } }
+                })
+                setPlaybackState(android.media.session.PlaybackState.Builder()
+                    .setState(android.media.session.PlaybackState.STATE_PLAYING, 0, 1f).build())
                 isActive = true
             }
         } catch (e: Exception) { Log.e(TAG, "azan volume catcher: ${e.message}") }
     }
 
     private fun releaseAzanSession() {
+        volumeAzan?.let { try { unregisterReceiver(it) } catch (_: Exception) {} }
+        volumeAzan = null
         try { azanSession?.isActive = false; azanSession?.release() } catch (_: Exception) {}
         azanSession = null
     }
@@ -300,6 +402,7 @@ class SanyoService : Service() {
     private fun stopAzan() {
         try { adzanPlayer?.release() } catch (_: Exception) {}
         adzanPlayer = null
+        azanPlaying = false
         releaseAzanSession()
         try { getSystemService(NotificationManager::class.java).cancel(NOTIF_PRAYER) } catch (_: Exception) {}
         Log.d(TAG, "Azan dihentikan (tombol notif/volume)")
@@ -327,7 +430,7 @@ class SanyoService : Service() {
         return NotificationCompat.Builder(this, CHANNEL_ONGOING)
             .setContentTitle("Smart Sanyo Control")
             .setContentText("Monitoring air & jadwal salat aktif")
-            .setSmallIcon(R.drawable.ic_launcher_foreground)
+            .setSmallIcon(R.drawable.ic_stat_sanyo)
             .setOngoing(true).setContentIntent(pi).build()
     }
 
@@ -335,6 +438,8 @@ class SanyoService : Service() {
         saveNotifHistory(title, text, type) // riwayat tetap disimpan agar Pusat Notifikasi in-app lengkap
         // v3.8.0: toggle on/off notifikasi — kalau off, jangan tampilkan notif sistem (riwayat tetap)
         if (!getSharedPreferences(PREF_PRAYER, Context.MODE_PRIVATE).getBoolean(KEY_NOTIF_ENABLED, true)) return
+        // v3.22.0: saklar per jenis (water_low, prayer, offline, ...)
+        if (!getSharedPreferences(PREF_PRAYER, Context.MODE_PRIVATE).getBoolean("notif_$type", true)) return
         val i = Intent(this, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_SINGLE_TOP
             if (type.isNotEmpty()) putExtra("notif_type", type)
@@ -346,7 +451,7 @@ class SanyoService : Service() {
         val b = NotificationCompat.Builder(this, CHANNEL_ALERT)
             .setContentTitle(title).setContentText(text)
             .setStyle(NotificationCompat.BigTextStyle().bigText(text))
-            .setSmallIcon(R.drawable.ic_launcher_foreground)
+            .setSmallIcon(R.drawable.ic_stat_sanyo)
             .setAutoCancel(true).setContentIntent(pi)
         // v3.6.0: tombol "Batal" hanya utk notif auto air — override relay tanpa buka app.
         if (type == "water_low" || type == "water_high") {

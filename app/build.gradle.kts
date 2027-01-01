@@ -24,8 +24,26 @@ android {
     // v3.6.0: tombol "Batal" di notif air kritis/penuh — override relay + matikan batas otomatis arah itu
     // v3.8.0: toggle on/off notifikasi, tombol "Matikan Azan" (notif+tombol volume), header notif dirapikan
     // v3.9.0: checkbox "Pilih Semua" di popup notif, tombol geser semua jadwal solat sekaligus ±menit
-    versionCode = 24
-    versionName = "3.10.0" // Kamis 02/07/2026 16:40 - offset geser jadwal solat tersimpan persisten
+    // v3.10.0: offset geser jadwal solat tersimpan persisten
+    // v3.11.0: on/off buzzer + tombol tes; auto Lokasi & offset jadwal solat jalan sendiri tiap app dibuka
+    // v3.12.0: air realtime (sensor lepas -> "Sensor Tidak Terpasang", bukan angka karangan),
+    //   saklar/Auto Mode terkunci saat alat offline, fix akar azan dobel (guard harian), kolom
+    //   offset jadwal solat tampil nilai tersimpan, Info & Panduan dipindah ke atas Pengaturan
+    // v3.13.0: Update Firmware ESP via OTA — tombol di Pengaturan kirim MQTT OTA_UPDATE|<url>,
+    //   ESP unduh firmware.bin dari repo Smart-Sanyo-Control (publik) & pasang sendiri; popup
+    //   progres pakai watchdog online/offline (MQTT diam total saat ESP unduh+flash, jadi tak
+    //   ada progres byte asli — lihat ota-publish.ps1 di root repo utk publish firmware baru)
+    // v3.14.0: tampilan ketinggian air saat offline/sensor-lepas dirapikan (ikon+label pendek,
+    //   wave air berhenti digambar sama sekali, bukan cuma ditutup teks); tombol OTA ikut
+    //   terkunci otomatis kalau alat offline (percuma dikirim, tak pernah sampai)
+    // v3.15.0: fix akar tombol volume belum matikan azan saat app dibuka (foreground) —
+    //   MainActivity.dispatchKeyEvent() cegat tombol volume duluan sebelum Android geser
+    //   volume STREAM_MUSIC secara default; MediaSession remote provider tetap jalan utk kasus app di background
+    // v3.16.0: AzanKeyAccessibilityService — tombol volume matikan azan walau app di
+    //   background/layar terkunci (opsional, user aktifkan manual di Pengaturan >
+    //   Aksesibilitas; tak bisa auto-grant). Status & tombol buka pengaturan ada di app.
+    versionCode = 36
+    versionName = "3.22.0" // 02/01/2027 - widget, alat offline, perkiraan penuh, biaya listrik
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 

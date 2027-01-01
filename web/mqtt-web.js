@@ -70,6 +70,11 @@
       if (d.ssid           !== undefined) espSSIDValue = d.ssid;
       if (d.rssi           !== undefined) { espRssiValue = d.rssi; if (typeof rssiToQuality === 'function') espQualValue = rssiToQuality(d.rssi); }
       if (d.hasSchedule    !== undefined) espHasSchedule = d.hasSchedule;
+      if (d.timerLeft      !== undefined) espTimerLeft = d.timerLeft;
+      if (d.maxRun         !== undefined) espMaxRun = d.maxRun;
+      if (d.fw             !== undefined) espFw = d.fw;
+      if (d.dryRun         !== undefined) espDryRun = d.dryRun;
+      if (d.ota            !== undefined && typeof onOtaStatus === 'function') onOtaStatus(d.ota, d.otaPct, d.fwLatest);
       if (d.prayerTimes    !== undefined) {
         prayerTimes = d.prayerTimes;
         try { localStorage.setItem('prayerTimes', JSON.stringify(d.prayerTimes)); } catch (e) {}
@@ -97,6 +102,11 @@
     sendAutoOnEnabled: function (enabled) { pub(enabled ? 'ONENABLED_' : 'OFFENABLED_'); },
     sendSchedule:      function (json)    { pub('SCHEDULE_' + json); },
     sendBuzzer:        function (count)   { pub('BUZZER_' + count); },
+    sendTimer:         function (menit)   { pub('TIMER_' + menit); },
+    sendOtaCheck:      function ()        { pub('OTA_CHECK'); },
+    sendOtaUpdate:     function ()        { pub('OTA_UPDATE'); },
+    sendDryRun:        function (menit)   { pub('DRYRUN_' + menit); },
+    sendMaxRun:        function (menit)   { pub('MAXRUN_' + menit); },
     savePrayerTimes:   function (json)    { try { localStorage.setItem('prayerTimes', json); } catch (e) {} pub('PRAYER_' + json); },
     getStoredNotifications: function ()   { try { return localStorage.getItem('webNotifHistory') || '[]'; } catch (e) { return '[]'; } },
     deleteNotifications: function (json) {

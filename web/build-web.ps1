@@ -20,6 +20,9 @@ $inject = @'
 $html = $html -replace '</head>', $inject
 
 Set-Content -Path (Join-Path $web 'index.html') -Value $html -Encoding UTF8
+Copy-Item (Join-Path $assets 'demo.js'), (Join-Path $assets 'riwayat.js') $web -Force
+Copy-Item (Join-Path $assets 'logo.png'), (Join-Path $assets 'logo-kecil.png') $web -Force
+Copy-Item (Join-Path $assets 'vendor') $web -Recurse -Force
 Copy-Item (Join-Path $assets 'config.js') (Join-Path $web 'config.js') -Force
 Copy-Item $appIcon (Join-Path $web 'favicon.png') -Force
 Write-Host "OK -> web/index.html (+ config.js, favicon.png). Serve via HTTPS/localhost (WSS butuh secure context)."

@@ -6,6 +6,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.view.KeyEvent
 import android.view.ViewGroup
 import android.webkit.GeolocationPermissions
 import android.webkit.JavascriptInterface
@@ -22,8 +23,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ExitToApp
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -90,11 +89,10 @@ class MainActivity : ComponentActivity() {
                     AlertDialog(
                         onDismissRequest = { showExitDialog = false },
                         icon = {
-                            androidx.compose.material3.Icon(
-                                imageVector = Icons.AutoMirrored.Filled.ExitToApp,
-                                contentDescription = "Exit Icon",
-                                modifier = Modifier.size(36.dp),
-                                tint = androidx.compose.material3.MaterialTheme.colorScheme.primary
+                            androidx.compose.foundation.Image(
+                                painter = androidx.compose.ui.res.painterResource(R.drawable.ic_logo_sanyo),
+                                contentDescription = "Smart Sanyo",
+                                modifier = Modifier.size(72.dp)
                             )
                         },
                         title = {
@@ -102,7 +100,7 @@ class MainActivity : ComponentActivity() {
                                 modifier = Modifier.fillMaxWidth(), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                         },
                         text = {
-                            Text("Apakah Anda yakin ingin keluar dari aplikasi Smart Sanyo Control?",
+                            Text("Tutup Smart Sanyo Control? Azan dan notifikasi tetap berjalan.",
                                 textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                         },
                         confirmButton = {
@@ -110,13 +108,16 @@ class MainActivity : ComponentActivity() {
                                 modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp),
                                 horizontalArrangement = androidx.compose.foundation.layout.Arrangement.Center
                             ) {
-                                androidx.compose.material3.OutlinedButton(onClick = { showExitDialog = false }) { Text("Kembali") }
+                                androidx.compose.material3.OutlinedButton(onClick = { showExitDialog = false }) { Text("Batal", color = androidx.compose.ui.graphics.Color.White) }
                                 androidx.compose.foundation.layout.Spacer(Modifier.size(12.dp))
-                                androidx.compose.material3.Button(onClick = { showExitDialog = false; this@MainActivity.finish() }) { Text("Ya, Keluar") }
+                                androidx.compose.material3.Button(onClick = { showExitDialog = false; this@MainActivity.finish() },
+                                    colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color(0xFF00F2FE), contentColor = androidx.compose.ui.graphics.Color(0xFF04121F))) { Text("Keluar") }
                             }
                         },
                         shape = androidx.compose.foundation.shape.RoundedCornerShape(24.dp),
-                        containerColor = androidx.compose.material3.MaterialTheme.colorScheme.surfaceContainerHigh
+                        containerColor = androidx.compose.ui.graphics.Color(0xFF111A2E),
+                        titleContentColor = androidx.compose.ui.graphics.Color.White,
+                        textContentColor = androidx.compose.ui.graphics.Color(0xFF94A3B8)
                     )
                 }
 
@@ -199,11 +200,21 @@ class MainActivity : ComponentActivity() {
                         "if(d.waterLevel!==undefined) currentWaterLevel=parseInt(d.waterLevel);" +
                         "if(d.pumpStatus!==undefined) pumpStatus=d.pumpStatus;" +
                         "if(d.autoOffEnabled!==undefined) autoOffEnabled=d.autoOffEnabled;" +
+                        // Jumat 10/07/2026 - v3.12.0: dulu cuma autoOffEnabled yg dipetakan, autoOnEnabled
+                        // dari ESP tak pernah nyampe JS (bug lama) — toggle Batas Hidup jadi tak sinkron.
+                        "if(d.autoOnEnabled!==undefined) autoOnEnabled=d.autoOnEnabled;" +
                         "if(d.autoOffLevel!==undefined) autoOffLevel=d.autoOffLevel;" +
                         "if(d.autoOnLevel!==undefined) autoOnLevel=d.autoOnLevel;" +
+                        // v3.12.0: status sensor jarak realtime — 0/5 echo (kabel putus) beda dari blind zone
+                        "if(d.sensorOk!==undefined) sensorOk=d.sensorOk;" +
                         "if(d.ssid!==undefined) espSSIDValue=d.ssid;" +
                         "if(d.rssi!==undefined){espRssiValue=d.rssi;espQualValue=rssiToQuality(d.rssi);}" +
                         "if(d.hasSchedule!==undefined) espHasSchedule=d.hasSchedule;" +
+                        "if(d.timerLeft!==undefined) espTimerLeft=d.timerLeft;" +
+                        "if(d.maxRun!==undefined) espMaxRun=d.maxRun;" +
+                        "if(d.fw!==undefined) espFw=d.fw;" +
+                        "if(d.dryRun!==undefined) espDryRun=d.dryRun;" +
+                        "if(d.ota!==undefined) onOtaStatus(d.ota,d.otaPct,d.fwLatest);" +
                         "if(d.prayerTimes!==undefined){prayerTimes=d.prayerTimes;try{localStorage.setItem('prayerTimes',JSON.stringify(d.prayerTimes));}catch(e){}if(typeof renderPrayerTimes==='function')renderPrayerTimes();}" +
                         "if(typeof markOnline==='function'){markOnline();}else{isOnline=true;}" +
                         "updateUI();" +
@@ -217,6 +228,16 @@ class MainActivity : ComponentActivity() {
 
         @JavascriptInterface
         fun send(pumpOn: Boolean) { mqttBridge?.sendCommand(pumpOn) }
+
+        // Jumat 10/07/2026 - v3.13.0: tombol "Update Firmware OTA" di Pengaturan
+        @JavascriptInterface
+        fun sendOtaUpdate() { mqttBridge?.publishControl("OTA_UPDATE") }
+
+        @JavascriptInterface
+        fun sendOtaCheck() { mqttBridge?.publishControl("OTA_CHECK") }
+
+        @JavascriptInterface
+        fun sendDryRun(minutes: Int) { mqttBridge?.publishControl("DRYRUN_$minutes") }
 
         @JavascriptInterface
         fun sendAutoOff(enabled: Boolean) { mqttBridge?.sendAutoOffCommand(enabled) }
@@ -310,7 +331,28 @@ class MainActivity : ComponentActivity() {
             getSharedPreferences(SanyoService.PREF_PRAYER, MODE_PRIVATE)
                 .getBoolean(SanyoService.KEY_AZAN_ENABLED, true)
 
+        // Minggu 05/07/2026 - v3.11.0: toggle on/off buzzer ESP (dibaca SanyoService.firePrayer)
+        @JavascriptInterface
+        fun setBuzzerEnabled(enabled: Boolean) {
+            getSharedPreferences(SanyoService.PREF_PRAYER, MODE_PRIVATE)
+                .edit().putBoolean(SanyoService.KEY_BUZZER_ENABLED, enabled).apply()
+        }
+
+        @JavascriptInterface
+        fun isBuzzerEnabled(): Boolean =
+            getSharedPreferences(SanyoService.PREF_PRAYER, MODE_PRIVATE)
+                .getBoolean(SanyoService.KEY_BUZZER_ENABLED, true)
+
         // Kamis 02/07/2026 15:40 - v3.8.0: toggle on/off notifikasi (dibaca SanyoService.notify)
+        @JavascriptInterface
+        fun isNotifTypeOn(type: String): Boolean =
+            getSharedPreferences(SanyoService.PREF_PRAYER, MODE_PRIVATE).getBoolean("notif_$type", true)
+
+        @JavascriptInterface
+        fun setNotifType(type: String, on: Boolean) {
+            getSharedPreferences(SanyoService.PREF_PRAYER, MODE_PRIVATE).edit().putBoolean("notif_$type", on).apply()
+        }
+
         @JavascriptInterface
         fun setNotifEnabled(enabled: Boolean) {
             getSharedPreferences(SanyoService.PREF_PRAYER, MODE_PRIVATE)
@@ -321,6 +363,47 @@ class MainActivity : ComponentActivity() {
         fun isNotifEnabled(): Boolean =
             getSharedPreferences(SanyoService.PREF_PRAYER, MODE_PRIVATE)
                 .getBoolean(SanyoService.KEY_NOTIF_ENABLED, true)
+
+        @JavascriptInterface
+        fun sendTimer(minutes: Int) { mqttBridge?.publishControl("TIMER_$minutes") }
+
+        @JavascriptInterface
+        fun sendMaxRun(minutes: Int) { mqttBridge?.publishControl("MAXRUN_$minutes") }
+
+        @JavascriptInterface
+        fun getMaxRun(): Int = getSharedPreferences(SanyoService.PREF_PRAYER, MODE_PRIVATE).getInt(SanyoService.KEY_MAX_RUN, 0)
+
+        @JavascriptInterface
+        fun setMaxRun(minutes: Int) {
+            getSharedPreferences(SanyoService.PREF_PRAYER, MODE_PRIVATE).edit().putInt(SanyoService.KEY_MAX_RUN, minutes).apply()
+        }
+
+        @JavascriptInterface
+        fun getHistory(): String = getSharedPreferences(SanyoService.PREF_HISTORY, MODE_PRIVATE).getString("json", "{}") ?: "{}"
+
+        @JavascriptInterface
+        fun getVersion(): String = BuildConfig.VERSION_NAME
+
+        // v3.18.0: update dalam aplikasi. Hanya dari rilis repo sendiri; Android menolak APK beda tanda tangan.
+        @JavascriptInterface
+        fun installUpdate(url: String) {
+            if (!url.startsWith("https://github.com/rynnn10/Smart-Sanyo-Control/releases/download/")) return
+            Thread {
+                try {
+                    val apk = java.io.File(cacheDir, "update.apk")
+                    java.net.URL(url).openStream().use { input -> apk.outputStream().use { input.copyTo(it) } }
+                    val uri = androidx.core.content.FileProvider.getUriForFile(this@MainActivity, "${packageName}.provider", apk)
+                    mainHandler.post {
+                        startActivity(Intent(Intent.ACTION_VIEW)
+                            .setDataAndType(uri, "application/vnd.android.package-archive")
+                            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK))
+                    }
+                } catch (e: Exception) {
+                    Log.e("Update", "Gagal: ${e.message}")
+                    mainHandler.post { webViewRef?.evaluateJavascript("showNotification('Gagal mengunduh update','fa-triangle-exclamation')", null) }
+                }
+            }.start()
+        }
 
         @JavascriptInterface
         fun disconnect() { mqttBridge?.disconnect() }
@@ -354,5 +437,21 @@ class MainActivity : ComponentActivity() {
     override fun onDestroy() {
         mqttBridge?.disconnect()
         super.onDestroy()
+    }
+
+    // Jumat 10/07/2026 - v3.15.0: fix akar tombol volume belum matikan azan saat app dibuka.
+    // MediaSession remote VolumeProvider (SanyoService) cuma kena kalau TIDAK ada Activity
+    // foreground yang mencuri tombol volume duluan — begitu app ini di depan, Android
+    // menyerahkan tombol volume ke sini dulu (default: geser volume STREAM_MUSIC, bukan stop).
+    // Cegat di sini: kalau azan sedang main, tombol volume apa pun langsung stop azan.
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if ((event.keyCode == KeyEvent.KEYCODE_VOLUME_UP || event.keyCode == KeyEvent.KEYCODE_VOLUME_DOWN)
+            && SanyoService.azanPlaying) {
+            if (event.action == KeyEvent.ACTION_DOWN) {
+                startService(Intent(this, SanyoService::class.java).apply { action = SanyoService.ACTION_STOP_AZAN })
+            }
+            return true
+        }
+        return super.dispatchKeyEvent(event)
     }
 }
