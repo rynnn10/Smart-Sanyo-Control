@@ -2,6 +2,19 @@
 const RIWAYAT = {
  "app": [
   {
+   "versi": "3.32.0",
+   "tanggal": "2027-01-02",
+   "catatan": [
+    "Tambah: notifikasi sensor bermasalah dan listrik padam, bisa dimatikan di Atur Notifikasi (butuh firmware alat 2.23.0)",
+    "Tambah: baris kesehatan alat di Beranda (WiFi, sensor, versi alat, listrik)",
+    "Tambah: jejak 5 bacaan terakhir di radar sensor",
+    "Tambah: panduan pemasangan deteksi listrik padam",
+    "Ubah: Beranda panjang => dirapatkan supaya muat satu layar",
+    "Ubah: air penuh berwarna sama dengan sedang => biru tua mulai 80%",
+    "Hapus: pilihan animasi latar dan partikel 3D, diganti hiasan diam per tema"
+   ]
+  },
+  {
    "versi": "3.31.0",
    "tanggal": "2027-01-02",
    "catatan": [
@@ -326,6 +339,14 @@ const RIWAYAT = {
   }
  ],
  "alat": [
+  {
+   "versi": "2.23.0",
+   "tanggal": "2027-01-02",
+   "catatan": [
+    "Tambah: notifikasi sensor jarak tidak terbaca lebih dari 1 menit",
+    "Tambah: notifikasi listrik padam dan menyala lagi (butuh pembagi tegangan adaptor ke pin A0)"
+   ]
+  },
   {
    "versi": "2.22.0",
    "tanggal": "2027-01-02",

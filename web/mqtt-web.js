@@ -41,7 +41,8 @@
       seen.add(key);
       var title = e.type === 'water_low' ? '⚠️ Air Hampir Habis!' :
                   e.type === 'water_high' ? '💧 Tangki Hampir Penuh' :
-                  e.type === 'prayer' ? '🕌 Waktu Solat' : 'Notifikasi';
+                  e.type === 'prayer' ? '🕌 Waktu Solat' :
+                  e.type === 'sensor' ? '⚠️ Sensor Bermasalah' : e.type === 'listrik' ? '⚡ Listrik' : 'Notifikasi';
       hist.push({ title: title, text: e.text, type: e.type, time: e.t * 1000 });
       changed = true;
       if (e.type === 'prayer' && typeof playAdzanWeb === 'function') playAdzanWeb();
@@ -72,6 +73,7 @@
       if (d.hasSchedule    !== undefined) espHasSchedule = d.hasSchedule;
       if (d.timerLeft      !== undefined) espTimerLeft = d.timerLeft;
       if (d.maxRun         !== undefined) espMaxRun = d.maxRun;
+      if (d.listrik !== undefined) espListrik = d.listrik;
       if (d.jarak !== undefined) { espJarak = d.jarak; espMentah = d.jarakMentah; espGema = d.gema; }
       if (d.fw             !== undefined) espFw = d.fw;
       if (d.dryRun         !== undefined) espDryRun = d.dryRun;

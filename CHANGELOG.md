@@ -1,5 +1,13 @@
 # Catatan Perubahan
 
+## 3.32.0 (2027-01-02)
+- Tambah: notifikasi sensor bermasalah dan listrik padam, bisa dimatikan di Atur Notifikasi (butuh firmware alat 2.23.0)
+- Tambah: baris kesehatan alat di Beranda (WiFi, sensor, versi alat, listrik)
+- Tambah: jejak 5 bacaan terakhir di radar sensor
+- Tambah: panduan pemasangan deteksi listrik padam
+- Ubah: Beranda panjang => dirapatkan supaya muat satu layar
+- Ubah: air penuh berwarna sama dengan sedang => biru tua mulai 80%
+- Hapus: pilihan animasi latar dan partikel 3D, diganti hiasan diam per tema
 ## 3.31.0 (2027-01-02)
 - Ubah: simulasi sensor berupa gambar tangki => tampilan radar: kerucut area baca, cincin jarak, garis sapu, dan lebar area di jarak itu
 ## 3.30.0 (2027-01-02)

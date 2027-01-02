@@ -279,6 +279,8 @@ class SanyoService : Service() {
                 "timer"      -> "⏱️ Timer Selesai"
                 "max_run"    -> "⏱️ Pompa Diputus"
                 "dry_run"    -> "🚱 Air Tidak Naik"
+                "sensor"     -> "⚠️ Sensor Bermasalah"
+                "listrik"    -> "⚡ Listrik"
                 else -> "Notifikasi"
             }
             val id = if (type == "prayer") NOTIF_PRAYER else NOTIF_WATER

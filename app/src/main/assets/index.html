@@ -11,7 +11,6 @@
     <link href="vendor/jakarta.css" rel="stylesheet">
     <!-- FontAwesome for high-quality symbols -->
     <link rel="stylesheet" href="vendor/fa.css">
-    <script src="vendor/three.min.js"></script>
     <script src="config.js"></script>
     <script src="demo.js"></script>
     <script src="riwayat.js"></script>
@@ -807,74 +806,6 @@
             display: none;
         }
 
-        .bg-anim-container {
-            position: fixed;
-            width: 100vw;
-            height: 100vh;
-            top: 0;
-            left: 0;
-            pointer-events: none;
-            overflow: hidden;
-            z-index: 0;
-            opacity: 0;
-            transition: opacity 0.5s ease;
-        }
-
-        .bg-mesh {
-            width: 100%;
-            height: 100%;
-        }
-
-        .bg-mesh::before,
-        .bg-mesh::after {
-            content: '';
-            position: absolute;
-            width: 60vw;
-            height: 60vh;
-            border-radius: 50%;
-            filter: blur(80px);
-            opacity: 0.15;
-            animation: meshFloat 15s infinite alternate ease-in-out;
-            will-change: transform;
-        }
-
-        .bg-mesh::before {
-            background: var(--accent-cyan);
-            top: -10%;
-            left: -10%;
-        }
-
-        .bg-mesh::after {
-            background: var(--accent-blue);
-            bottom: -10%;
-            right: -10%;
-            animation-delay: -7s;
-        }
-
-        @keyframes meshFloat {
-            0% {
-                transform: scale(1) translate(0, 0);
-            }
-
-            50% {
-                transform: scale(1.2) translate(10%, 10%);
-            }
-
-            100% {
-                transform: scale(0.9) translate(-10%, -10%);
-            }
-        }
-
-        .particle {
-            position: absolute;
-            bottom: -50px;
-            background: radial-gradient(circle, rgba(0, 242, 254, 0.4) 0%, rgba(0, 242, 254, 0) 70%);
-            border-radius: 50%;
-            pointer-events: none;
-            animation: rise linear infinite;
-            will-change: transform, opacity;
-        }
-
         @keyframes rise {
             0% {
                 transform: translateY(0) scale(1.5);
@@ -1001,7 +932,6 @@
         body[data-theme="ninja"] { --accent-cyan:#ff8a1f; --accent-blue:#ffb347; --accent-purple:#e2453c; --success-color:#ffb347;
             --glass-border:rgba(255,138,31,.22); --glass-border-focused:rgba(255,138,31,.5); --glass-bg:rgba(28,24,24,.88);
             background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' fill='%23ff8a1f' fill-opacity='.09'%3E%3Cpath d='M30 12l5 13 13 5-13 5-5 13-5-13-13-5 13-5zM92 70l4 10 10 4-10 4-4 10-4-10-10-4 10-4z'/%3E%3Cpath d='M84 18q14-2 18 10-14 2-18-10zM18 88q2-14 14-16 0 14-14 16z'/%3E%3C/svg%3E"), #141110; }
-        [data-theme="ninja"] .bg-anim-container { display:none; }
         [data-theme="ninja"] .prayer-hero { background:linear-gradient(135deg,#c2410c,#7c2d12 55%,#1c1917); }
         [data-theme="ninja"] .glass-card { border-width:2px; }
         /* maskot ninja gambar sendiri */
@@ -1026,7 +956,6 @@
         body[data-theme="light"] { --text-primary:#0f172a; --text-secondary:#475569; --glass-bg:#ffffff; --glass-border:rgba(15,23,42,0.12);
             --accent-cyan:#0369a1; --accent-blue:#2563eb; --accent-purple:#6d28d9; --success-color:#047857; --glass-border-focused:rgba(3,105,161,0.3);
             background:#eef2f7; }
-        [data-theme="light"] .bg-anim-container { display:none; }
         [data-theme="light"] .glass-card { box-shadow:0 4px 16px rgba(15,23,42,0.08); }
         [data-theme="light"] .header h1 { background:none; -webkit-text-fill-color:var(--text-primary); }
         [data-theme="light"] .bottom-nav, [data-theme="light"] .toast-container { background:#ffffff; }
@@ -1116,6 +1045,31 @@
         .pnd li { margin-bottom:4px; }
         #sensorSapu { transform-origin:0px 20px; animation:sapu 2.4s ease-in-out infinite alternate; }
         @keyframes sapu { from { transform:rotate(-25deg); } to { transform:rotate(25deg); } }
+        /* v3.32.0: Beranda muat satu layar */
+        #tab-home .glass-card { padding:11px 14px !important; margin-bottom:9px; }
+        #tab-home .header { gap:8px !important; }
+        #tab-home #realtimeClock { margin:0; }
+        #tab-home .visualizer-card { position:relative; }
+        #tab-home .visualizer-title { margin-bottom:6px; }
+        #tab-home .water-container { width:124px; height:124px; }
+        #tab-home .logo { width:34px; height:34px; }
+        #tab-home .header > div:nth-child(2) { padding:6px 12px !important; }
+        #tab-home .manual-btn { padding-top:11px; padding-bottom:11px; }
+        #tab-home .timer-row .btn-sm { padding-top:6px; padding-bottom:6px; }
+        #tab-home #waterCanvas { width:100%; height:100%; }
+        #tab-home #sensorBtn { position:absolute; right:10px; top:8px; margin:0 !important; padding:7px 10px; }
+        #tab-home .status-card { gap:9px !important; }
+        .sehat { display:flex; flex-wrap:wrap; justify-content:center; gap:6px 12px; font-size:.68rem; color:var(--text-secondary); }
+        .sehat span { display:inline-flex; align-items:center; gap:5px; }
+        .sehat i { width:8px; height:8px; border-radius:50%; background:#94a3b8; }
+        .sehat b { font-weight:600; }
+        .sehat .ok i { background:#10b981; } .sehat .buruk i { background:#ef4444; }
+        /* hiasan diam per tema (pengganti animasi latar) */
+        body[data-theme="ocean"] { background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='40'%3E%3Cpath d='M0 20q30-16 60 0t60 0' fill='none' stroke='%2300f2fe' stroke-opacity='.10' stroke-width='2'/%3E%3C/svg%3E"); }
+        body[data-theme="sunset"] { background-image:radial-gradient(circle at 85% 8%, rgba(251,146,60,.35) 0 60px, rgba(249,115,22,.12) 61px 110px, transparent 111px); background-attachment:fixed; }
+        body[data-theme="forest"] { background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90' fill='%2334d399' fill-opacity='.08'%3E%3Cpath d='M20 30q2-16 18-18-2 16-18 18zM70 74q-16-2-18-18 16 2 18 18z'/%3E%3C/svg%3E"); }
+        body[data-theme="purple"] { background-image:radial-gradient(rgba(216,180,254,.35) 1px, transparent 1.6px), radial-gradient(rgba(216,180,254,.2) 1px, transparent 1.6px); background-size:90px 90px, 55px 55px; background-position:0 0, 30px 20px; }
+        body[data-theme="light"]:not([data-style]) { background-image:radial-gradient(rgba(3,105,161,.13) 1.5px, transparent 2px); background-size:20px 20px; }
     </style>
 </head>
 
@@ -1140,12 +1094,6 @@
             }
         </style>
     </div>
-    <div class="bg-anim-container" id="bgMeshContainer">
-        <div class="bg-mesh"></div>
-    </div>
-    <div class="bg-anim-container" id="bgParticlesContainer"></div>
-    <div class="bg-anim-container" id="bgThreeContainer" style="z-index: -1;"></div>
-    <div class="bg-anim-container" id="bgThree2Container" style="z-index: -1;"></div>
     <div class="decorations" id="decorations"></div>
 
     <div class="dashboard">
@@ -1181,6 +1129,12 @@
                     </div>
                 </div>
             </div>
+            <div class="sehat" id="sehat">
+                <span id="sWifi"><i></i><b>WiFi</b></span>
+                <span id="sSensor"><i></i><b>Sensor</b></span>
+                <span id="sFw"><i></i><b>Firmware</b></span>
+                <span id="sListrik" style="display:none;"><i></i><b>Listrik</b></span>
+            </div>
             <div id="realtimeClock">
                 <span id="clockTime">00:00:00</span>&nbsp;|&nbsp;<span id="clockDate">Selasa, 1 Juli 2026</span>
             </div>
@@ -1207,7 +1161,7 @@
                 <canvas id="waterCanvas" width="150" height="150" style="position:absolute;top:0;left:0;"></canvas>
                 <div class="water-level-text" id="waterLevelVal">75%<span>Isi Tangki</span></div>
             </div>
-            <button type="button" class="btn-sm" id="sensorBtn" style="margin-top:10px;"><i class="fa-solid fa-wave-square"></i> Simulasi sensor</button>
+            <button type="button" class="btn-sm" id="sensorBtn" aria-label="Simulasi sensor" title="Simulasi sensor"><i class="fa-solid fa-wave-square"></i> Radar</button>
         </div>
 
         <!-- Status Card (with pump toggle merged) -->
@@ -1308,19 +1262,6 @@
                 <div class="section-label">Suara &amp; notifikasi</div>
                 <button type="button" class="btn btn-ghost" id="openNotifSetBtn" style="margin-top:12px;"><i class="fa-solid fa-bell"></i> Atur Notifikasi &amp; Suara</button>
                 <div class="section-label">Tampilan</div>
-                <div class="control-row"
-                    style="margin-top: 16px; align-items: flex-start; flex-direction: column; gap: 12px;">
-                    <div class="control-label-wrapper"><span class="control-title">Animasi Latar</span><span
-                            class="control-desc">Pilih gaya visual background</span></div>
-                    <select id="bgAnimSelect"
-                        style="width: 100%; padding: 12px; border-radius: 12px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: white; font-size: 0.9rem; outline: none; transition: 0.3s; appearance: none; cursor: pointer;">
-                        <option value="none" style="background: #0f172a; color: white;">Polos gelap (ringan)</option>
-                        <option value="mesh" style="background: #0f172a; color: white;">Aurora Mesh</option>
-                        <option value="bubbles" style="background: #0f172a; color: white;">Gelembung naik</option>
-                        <option value="threejs" style="background: #0f172a; color: white;">Partikel 3D</option>
-                        <option value="threejs2" style="background: #0f172a; color: white;">Partikel 3D versi 2</option>
-                    </select>
-                </div>
                 <!-- Tema Aplikasi -->
                 <div class="control-row" style="margin-top:16px; align-items:flex-start; flex-direction:column; gap:10px;">
                     <div class="control-label-wrapper"><span class="control-title"><i class="fa-solid fa-palette" style="color:var(--accent-cyan);margin-right:6px;"></i>Tema Aplikasi</span><span class="control-desc">Pilih warna tampilan</span></div>
@@ -1361,7 +1302,7 @@
                 </button>
                 <div class="dev-note" id="fwInfo" style="margin-top:8px;"></div>
             </div>
-        <div class="footer">Dibuat oleh Riyan &copy; 2026 · Versi <span id="appVersion">3.31.0</span><br><span
+        <div class="footer">Dibuat oleh Riyan &copy; 2026 · Versi <span id="appVersion">3.32.0</span><br><span
                 style="font-size: 0.65rem; opacity: 0.6; display: block; margin-top: 4px;"><i
                     class="fa-regular fa-calendar-check"></i> Update: <span id="buildTimestamp">memuat...</span></span>
         </div>
@@ -1494,6 +1435,7 @@
                     <path d="M-19.0 60.8A45 45 0 0 0 19.0 60.8" fill="none" stroke="#1f6f4a" stroke-width="1"/><text x="24.0" y="63.8" font-size="9" fill="#5fbf8f">25 cm</text><path d="M-38.0 101.6A90 90 0 0 0 38.0 101.6" fill="none" stroke="#1f6f4a" stroke-width="1"/><text x="43.0" y="104.6" font-size="9" fill="#5fbf8f">50 cm</text><path d="M-57.1 142.4A135 135 0 0 0 57.1 142.4" fill="none" stroke="#1f6f4a" stroke-width="1"/><text x="62.1" y="145.4" font-size="9" fill="#5fbf8f">75 cm</text><path d="M-76.1 183.1A180 180 0 0 0 76.1 183.1" fill="none" stroke="#1f6f4a" stroke-width="1"/><text x="81.1" y="186.1" font-size="9" fill="#5fbf8f">100 cm</text><path d="M-91.3 215.8A216 216 0 0 0 91.3 215.8" fill="none" stroke="#1f6f4a" stroke-width="1"/><text x="96.3" y="218.8" font-size="9" fill="#5fbf8f">120 cm</text>
                     <path d="M0 20L-91.3 215.8M0 20L91.3 215.8" stroke="#34d399" stroke-width="1.5" fill="none"/>
                     <g id="sensorSapu"><line x1="0" y1="20" x2="0" y2="236" stroke="#6ee7b7" stroke-width="2" opacity="0.8"/></g>
+                    <g id="sensorJejak" fill="none" stroke="#22d3ee" stroke-width="3"></g>
                     <path id="sensorGema" fill="none" stroke="#22d3ee" stroke-width="5" stroke-linecap="round"/>
                     <text id="sensorCm" x="0" y="0" font-size="15" font-weight="700" fill="#ffffff" text-anchor="middle"></text>
                     <rect x="-18" y="6" width="36" height="16" rx="4" fill="#94a3b8"/>
@@ -1534,6 +1476,17 @@
                 </ul>
 
                 <p style="color: var(--accent-cyan); font-weight: 700; font-size: 0.9rem; margin-bottom: 8px;"><i class="fa-solid fa-screwdriver-wrench"></i> Bongkar & Pasang Ulang</p>
+                <details class="pnd"><summary>Pasang deteksi listrik padam (A0)</summary>
+                    <p>Bahan: resistor <b>100 k&Omega;</b>, resistor <b>22 k&Omega;</b>, kabel kecil. Cabut adaptor dan matikan baterai dulu.</p>
+                    <ol>
+                        <li>Pastikan adaptor <b>12V</b> (ukur dulu). Di atas 14V jangan dipasang.</li>
+                        <li>Resistor 22 k dari <b>A0</b> ke <b>GND</b> D1 Mini. Pasang ini <b>lebih dulu</b>.</li>
+                        <li>Resistor 100 k dari <b>A0</b> ke <b>+ adaptor</b>, diambil di soket DC, sebelum dioda dan charger.</li>
+                        <li>GND adaptor, step-down, dan D1 Mini harus tersambung jadi satu.</li>
+                        <li>Bungkus sambungan dengan heatshrink, lalu nyalakan. Di A0 harus sekitar <b>2V</b>.</li>
+                    </ol>
+                    <p>Baris di Beranda menampilkan "Listrik ada". Notifikasi padam sampai ke HP hanya kalau router WiFi masih menyala; kalau router ikut mati, notifikasinya masuk setelah tersambung lagi.</p>
+                </details>
                 <details class="pnd"><summary>1. Baca dulu (keselamatan)</summary>
 <ul><li><b>Cabut adaptor dan listrik 220V</b> sebelum membuka box.</li><li>Matikan <b>tombol hitam kecil</b> di sisi holder (on/off baterai) dan <b>saklar daya</b> hijau di tutup.</li><li>Sebelum menyolder, <b>keluarkan keempat baterai</b>.</li><li>Jangan biarkan sekrup atau potongan kabel tertinggal di dalam box.</li><li>Belum ada sekring di jalur baterai: tutup semua sambungan telanjang dengan heatshrink.</li></ul>
                 </details>
@@ -2125,6 +2078,7 @@
         let espMaxRun = null;
         let maxRunSynced = false;
         let espFw = null, espDryRun = null;
+        let espListrik = -1, riwayatJarak = []; // listrik: -1 belum dipasang; 6 jarak terakhir
         let espJarak, espMentah, espGema; // bacaan sensor dari alat (firmware 2.22.0)
         const isDemoMode = DEMO;
         let schedules = [];
@@ -2174,7 +2128,8 @@
             waterDataKnown = known !== false;
             if (pct < 20)      waveColor = [239, 68, 68];
             else if (pct < 50) waveColor = [245, 158, 11];
-            else               waveColor = [0, 242, 254];
+            else if (pct < 80) waveColor = [0, 242, 254];
+            else               waveColor = [37, 99, 235]; // penuh
         }
 
         (function drawWater() {
@@ -2228,467 +2183,6 @@
         const settingsBtn = document.getElementById('settingsBtn');
         const settingsModal = document.getElementById('settingsModal');
         const demoModeToggle = document.getElementById('demoModeToggle');
-        let threeSceneCreated = false;
-        let particlesThree = null;
-
-        function initThreeJSBg() {
-            if (threeSceneCreated) return;
-            threeSceneCreated = true;
-
-            const container = document.getElementById('bgThreeContainer');
-            if (!container || typeof THREE === 'undefined') return;
-
-            const scene = new THREE.Scene();
-            scene.fog = new THREE.FogExp2(0x05070f, 0.005);
-
-            const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
-            camera.position.z = 30;
-
-            const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: false, powerPreference: "high-performance" });
-            renderer.setSize(window.innerWidth, window.innerHeight);
-            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
-            container.appendChild(renderer.domElement);
-
-            const PARTICLE_COUNT = 3000;
-            const TRANSITION_SPEED = 0.05;
-            const shapes = { galaxy: [], sphere: [], ring: [], tornado: [], cube: [], star: [], text: [] };
-            const initialPositions = new Float32Array(PARTICLE_COUNT * 3);
-            const colors = new Float32Array(PARTICLE_COUNT * 3);
-
-            // 1. GALAXY
-            for (let i = 0; i < PARTICLE_COUNT; i++) {
-                shapes.galaxy.push((Math.random() - 0.5) * 60, (Math.random() - 0.5) * 40, (Math.random() - 0.5) * 40);
-                initialPositions[i * 3] = shapes.galaxy[i * 3];
-                initialPositions[i * 3 + 1] = shapes.galaxy[i * 3 + 1];
-                initialPositions[i * 3 + 2] = shapes.galaxy[i * 3 + 2];
-                colors[i * 3] = 0.2; colors[i * 3 + 1] = 0.8; colors[i * 3 + 2] = 1.0;
-            }
-            // 2. SPHERE
-            for (let i = 0; i < PARTICLE_COUNT; i++) {
-                const phi = Math.acos(-1 + (2 * i) / PARTICLE_COUNT);
-                const theta = Math.sqrt(PARTICLE_COUNT * Math.PI) * phi;
-                const r = 10;
-                shapes.sphere.push(r * Math.cos(theta) * Math.sin(phi), r * Math.sin(theta) * Math.sin(phi), r * Math.cos(phi));
-            }
-            // 3. RING
-            for (let i = 0; i < PARTICLE_COUNT; i++) {
-                const u = Math.random() * Math.PI * 2, v = Math.random() * Math.PI * 2, tube = 2, radius = 12;
-                shapes.ring.push((radius + tube * Math.cos(v)) * Math.cos(u), (radius + tube * Math.cos(v)) * Math.sin(u), tube * Math.sin(v));
-            }
-            // 4. TORNADO
-            for (let i = 0; i < PARTICLE_COUNT; i++) {
-                const height = (i / PARTICLE_COUNT) * 30 - 15;
-                const t = i * 0.1;
-                const radius = 1 + Math.abs(height) * 0.6;
-                shapes.tornado.push(radius * Math.cos(t), height, radius * Math.sin(t));
-            }
-            // 5. CUBE
-            const cubeSize = 14;
-            for (let i = 0; i < PARTICLE_COUNT; i++) {
-                let x, y, z;
-                const r = Math.random();
-                if (r < 0.2) { x = (Math.random() - 0.5) * cubeSize; y = (Math.random() - 0.5) * cubeSize; z = (Math.random() - 0.5) * cubeSize; }
-                else {
-                    const axis = Math.floor(Math.random() * 3);
-                    const val = (Math.random() > 0.5 ? 0.5 : -0.5) * cubeSize;
-                    if (axis === 0) { x = val; y = (Math.random() - 0.5) * cubeSize; z = (Math.random() - 0.5) * cubeSize; }
-                    else if (axis === 1) { y = val; x = (Math.random() - 0.5) * cubeSize; z = (Math.random() - 0.5) * cubeSize; }
-                    else { z = val; x = (Math.random() - 0.5) * cubeSize; y = (Math.random() - 0.5) * cubeSize; }
-                }
-                shapes.cube.push(x, y, z);
-            }
-            // 6. STAR
-            for (let i = 0; i < PARTICLE_COUNT; i++) {
-                const angle = Math.random() * Math.PI * 2;
-                const seg = (Math.PI * 2) / 5;
-                const a = (angle % seg) / seg;
-                const r = Math.abs(a - 0.5) * 2 * (14 - 5) + 5;
-                shapes.star.push(r * Math.cos(angle), r * Math.sin(angle), (Math.random() - 0.5) * 4);
-            }
-            // 7. TEXT
-            const textPoints = [];
-            function addPt(x, y) { textPoints.push(x, y, (Math.random() - 0.5) * 2); }
-            for (let y = -5; y <= 5; y += 0.6) addPt(-10, y);
-            for (let t = 0; t < 6.28; t += 0.1) {
-                let x = 12 * Math.pow(Math.sin(t), 3);
-                let y = 10 * Math.cos(t) - 4 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
-                addPt(x * 0.3, y * 0.3 + 1);
-            }
-            for (let y = -1; y <= 5; y += 0.6) { addPt(8, y); addPt(12, y); }
-            for (let t = 0; t <= 3.14; t += 0.2) addPt(10 + 2 * Math.cos(t + 3.14), -1 + 2 * Math.sin(t + 3.14));
-
-            for (let i = 0; i < PARTICLE_COUNT; i++) {
-                const idx = i % Math.max(1, Math.floor(textPoints.length / 3));
-                if (textPoints.length > 0) { shapes.text.push(textPoints[idx * 3], textPoints[idx * 3 + 1], textPoints[idx * 3 + 2]); }
-                else { shapes.text.push(0, 0, 0); }
-            }
-
-            const geometry = new THREE.BufferGeometry();
-            geometry.setAttribute('position', new THREE.BufferAttribute(initialPositions, 3));
-            geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-
-            const canvas = document.createElement("canvas");
-            canvas.width = 32; canvas.height = 32;
-            const ctx = canvas.getContext("2d");
-            const gradient = ctx.createRadialGradient(16, 16, 0, 16, 16, 16);
-            gradient.addColorStop(0, "rgba(255, 255, 255, 1)");
-            gradient.addColorStop(0.4, "rgba(255, 255, 255, 0.3)");
-            gradient.addColorStop(1, "rgba(0, 0, 0, 0)");
-            ctx.fillStyle = gradient; ctx.fillRect(0, 0, 32, 32);
-
-            const material = new THREE.PointsMaterial({
-                size: 0.6,
-                vertexColors: true,
-                map: new THREE.CanvasTexture(canvas),
-                blending: THREE.AdditiveBlending,
-                depthWrite: false,
-                transparent: true,
-                opacity: 0.8
-            });
-
-            particlesThree = new THREE.Points(geometry, material);
-            scene.add(particlesThree);
-
-            let currentShapeId = 'galaxy';
-            const shapeNames = ['galaxy', 'sphere', 'ring', 'tornado', 'cube', 'star', 'text'];
-
-            setInterval(() => {
-                const colorsAttr = particlesThree.geometry.attributes.color.array;
-                let cTargetHex = 0xffffff;
-                let nextShape = shapeNames[Math.floor(Math.random() * shapeNames.length)];
-                currentShapeId = nextShape;
-
-                switch (currentShapeId) {
-                    case 'galaxy': cTargetHex = 0x00ffff; break;
-                    case 'sphere': cTargetHex = 0xffaa00; break;
-                    case 'ring': cTargetHex = 0x00ff00; break;
-                    case 'text': cTargetHex = 0xff0080; break;
-                    case 'tornado': cTargetHex = 0xaaaaff; break;
-                    case 'cube': cTargetHex = 0x0000ff; break;
-                    case 'star': cTargetHex = 0xffd700; break;
-                }
-                const cTarget = new THREE.Color(cTargetHex);
-                const cBase = new THREE.Color(0xffffff);
-                for (let i = 0; i < PARTICLE_COUNT; i++) {
-                    const mixed = cTarget.clone().lerp(cBase, Math.random() * 0.4);
-                    colorsAttr[i * 3] = mixed.r; colorsAttr[i * 3 + 1] = mixed.g; colorsAttr[i * 3 + 2] = mixed.b;
-                }
-                particlesThree.geometry.attributes.color.needsUpdate = true;
-
-            }, 6000);
-
-            function animate() {
-                requestAnimationFrame(animate);
-                if (bgAnimMode === 'threejs' && particlesThree) {
-                    const positions = particlesThree.geometry.attributes.position.array;
-                    const target = shapes[currentShapeId];
-
-                    for (let i = 0; i < PARTICLE_COUNT; i++) {
-                        const ix = i * 3;
-                        positions[ix] += (target[ix] - positions[ix]) * TRANSITION_SPEED;
-                        positions[ix + 1] += (target[ix + 1] - positions[ix + 1]) * TRANSITION_SPEED;
-                        positions[ix + 2] += (target[ix + 2] - positions[ix + 2]) * TRANSITION_SPEED;
-                    }
-                    particlesThree.geometry.attributes.position.needsUpdate = true;
-                    particlesThree.rotation.y += 0.002;
-                    particlesThree.rotation.x += 0.0005;
-                    renderer.render(scene, camera);
-                }
-            }
-            animate();
-
-            window.addEventListener('resize', () => {
-                camera.aspect = window.innerWidth / window.innerHeight;
-                camera.updateProjectionMatrix();
-                renderer.setSize(window.innerWidth, window.innerHeight);
-            });
-        }
-
-
-        let three2SceneCreated = false;
-        let particlesThree2 = null;
-        let positionsTarget = null;
-        const count2 = 2500;
-
-        function initThreeJSBg2() {
-            if (three2SceneCreated) return;
-            three2SceneCreated = true;
-
-            const container = document.getElementById('bgThree2Container');
-            if (!container || typeof THREE === 'undefined') return;
-
-            const scene = new THREE.Scene();
-            scene.fog = new THREE.FogExp2(0x050505, 0.0025);
-
-            const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
-            camera.position.z = 25;
-
-            const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: false, powerPreference: "high-performance" });
-            renderer.setSize(window.innerWidth, window.innerHeight);
-            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
-            container.appendChild(renderer.domElement);
-
-            const geometry = new THREE.BufferGeometry();
-            const positionsOriginal = new Float32Array(count2 * 3);
-            positionsTarget = new Float32Array(count2 * 3);
-            const colors = new Float32Array(count2 * 3);
-
-            for (let i = 0; i < count2; i++) {
-                const i3 = i * 3;
-                positionsOriginal[i3] = (Math.random() - 0.5) * 50;
-                positionsOriginal[i3 + 1] = (Math.random() - 0.5) * 50;
-                positionsOriginal[i3 + 2] = (Math.random() - 0.5) * 50;
-                positionsTarget[i3] = positionsOriginal[i3];
-                positionsTarget[i3 + 1] = positionsOriginal[i3 + 1];
-                positionsTarget[i3 + 2] = positionsOriginal[i3 + 2];
-
-                const color = new THREE.Color();
-                color.setHSL((i / count2) * 0.8 + 0.1, 0.9, 0.6);
-                colors[i3] = color.r;
-                colors[i3 + 1] = color.g;
-                colors[i3 + 2] = color.b;
-            }
-
-            geometry.setAttribute("position", new THREE.BufferAttribute(positionsOriginal, 3));
-            geometry.setAttribute("color", new THREE.BufferAttribute(colors, 3));
-
-            const canvas = document.createElement("canvas");
-            canvas.width = 32;
-            canvas.height = 32;
-            const ctx = canvas.getContext("2d");
-            const gradient = ctx.createRadialGradient(16, 16, 0, 16, 16, 16);
-            gradient.addColorStop(0, "rgba(255,255,255,1)");
-            gradient.addColorStop(1, "rgba(0,0,0,0)");
-            ctx.fillStyle = gradient;
-            ctx.fillRect(0, 0, 32, 32);
-
-            const material = new THREE.PointsMaterial({
-                size: 0.6,
-                map: new THREE.CanvasTexture(canvas),
-                color: new THREE.Color("#ffffff"),
-                vertexColors: true,
-                transparent: true,
-                opacity: 0.8,
-                blending: THREE.AdditiveBlending,
-                depthWrite: false,
-                sizeAttenuation: true,
-            });
-
-            particlesThree2 = new THREE.Points(geometry, material);
-            scene.add(particlesThree2);
-
-            function morphTo(targetArray) {
-                for (let i = 0; i < count2 * 3; i++) {
-                    positionsTarget[i] = targetArray[i];
-                }
-            }
-
-            function calculateGalaxy() {
-                const p = new Float32Array(count2 * 3);
-                for (let i = 0; i < count2; i++) {
-                    const i3 = i * 3, angle = i * 0.002 + Math.random() * 0.5, r = 2 + Math.random() * 15;
-                    const off = (i % 3) * ((Math.PI * 2) / 3);
-                    p[i3] = Math.cos(angle + off) * r;
-                    p[i3 + 1] = (Math.random() - 0.5) * (r * 0.2);
-                    p[i3 + 2] = Math.sin(angle + off) * r;
-                }
-                morphTo(p);
-            }
-
-            function calculateHeart() {
-                const p = new Float32Array(count2 * 3);
-                for (let i = 0; i < count2; i++) {
-                    const i3 = i * 3, t = Math.random() * Math.PI * 2;
-                    const x = 16 * Math.pow(Math.sin(t), 3);
-                    const y = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
-                    p[i3] = x * 0.8 + (Math.random() - 0.5);
-                    p[i3 + 1] = y * 0.8 + (Math.random() - 0.5);
-                    p[i3 + 2] = (Math.random() - 0.5) * 6;
-                }
-                morphTo(p);
-            }
-
-            function calculateSphere() {
-                const p = new Float32Array(count2 * 3);
-                const radius = 12;
-                for (let i = 0; i < count2; i++) {
-                    const i3 = i * 3;
-                    const phi = Math.acos(-1 + (2 * i) / count2);
-                    const theta = Math.sqrt(count2 * Math.PI) * phi;
-                    p[i3] = radius * Math.cos(theta) * Math.sin(phi);
-                    p[i3 + 1] = radius * Math.sin(theta) * Math.sin(phi);
-                    p[i3 + 2] = radius * Math.cos(phi);
-                }
-                morphTo(p);
-            }
-
-            function calculateCube() {
-                const p = new Float32Array(count2 * 3), s = 16;
-                for (let i = 0; i < count2; i++) {
-                    const i3 = i * 3;
-                    p[i3] = (Math.random() - 0.5) * s;
-                    p[i3 + 1] = (Math.random() - 0.5) * s;
-                    p[i3 + 2] = (Math.random() - 0.5) * s;
-                }
-                morphTo(p);
-            }
-
-            function calculateSaturn() {
-                const p = new Float32Array(count2 * 3);
-                for (let i = 0; i < count2; i++) {
-                    const i3 = i * 3;
-                    if (i < count2 * 0.7) {
-                        const angle = Math.random() * Math.PI * 2;
-                        const dist = 10 + Math.random() * 8;
-                        p[i3] = Math.cos(angle) * dist; p[i3 + 1] = (Math.random() - 0.5) * 0.5; p[i3 + 2] = Math.sin(angle) * dist;
-                    } else {
-                        const radius = 6;
-                        const phi = Math.acos(-1 + (2 * (i - count2 * 0.7)) / (count2 * 0.3));
-                        const theta = Math.sqrt(count2 * 0.3 * Math.PI) * phi;
-                        p[i3] = radius * Math.cos(theta) * Math.sin(phi);
-                        p[i3 + 1] = radius * Math.sin(theta) * Math.sin(phi);
-                        p[i3 + 2] = radius * Math.cos(phi);
-                    }
-                }
-                morphTo(p);
-            }
-
-            function calculateFlower() {
-                const p = new Float32Array(count2 * 3);
-                for (let i = 0; i < count2; i++) {
-                    const i3 = i * 3, theta = Math.random() * Math.PI * 2, k = 5, rBase = 12;
-                    const r = Math.abs(Math.cos(k * theta)) * rBase + Math.random() * 2;
-                    p[i3] = r * Math.cos(theta); p[i3 + 1] = r * Math.sin(theta); p[i3 + 2] = (rBase - r) * 0.5 + (Math.random() - 0.5);
-                }
-                morphTo(p);
-            }
-
-            function calculateDNA() {
-                const p = new Float32Array(count2 * 3);
-                for (let i = 0; i < count2; i++) {
-                    const i3 = i * 3;
-                    const strand = i % 2 === 0 ? 1 : -1;
-                    const y = (i / count2) * 30 - 15;
-                    const angle = y * 0.5;
-                    const radius = 5;
-                    p[i3] = Math.cos(angle) * radius * strand; p[i3 + 1] = y; p[i3 + 2] = Math.sin(angle) * radius * strand;
-                    if (Math.random() > 0.8) {
-                        const t = Math.random();
-                        p[i3] = Math.cos(angle) * radius * (1 - 2 * t); p[i3 + 2] = Math.sin(angle) * radius * (1 - 2 * t);
-                    }
-                }
-                morphTo(p);
-            }
-
-            function calculatePyramid() {
-                const p = new Float32Array(count2 * 3);
-                const height = 15, baseSize = 12;
-                for (let i = 0; i < count2; i++) {
-                    const i3 = i * 3;
-                    const y = Math.random() * height - height / 2;
-                    const progress = 1 - (y + height / 2) / height;
-                    const r = progress * baseSize;
-                    p[i3] = (Math.random() - 0.5) * 2 * r; p[i3 + 1] = y; p[i3 + 2] = (Math.random() - 0.5) * 2 * r;
-                }
-                morphTo(p);
-            }
-
-            let shapesMap = {
-                galaxy: calculateGalaxy,
-                heart: calculateHeart,
-                sphere: calculateSphere,
-                cube: calculateCube,
-                saturn: calculateSaturn,
-                flower: calculateFlower,
-                dna: calculateDNA,
-                pyramid: calculatePyramid
-            };
-
-            calculateGalaxy();
-
-            let shapeNames = Object.keys(shapesMap);
-            setInterval(() => {
-                if (bgAnimMode === 'threejs2') {
-                    let nextShape = shapeNames[Math.floor(Math.random() * shapeNames.length)];
-                    shapesMap[nextShape]();
-                }
-            }, 6000);
-
-            let clock = new THREE.Clock();
-
-            function animate() {
-                requestAnimationFrame(animate);
-                if (bgAnimMode === 'threejs2' && particlesThree2 && positionsTarget) {
-                    const positions = particlesThree2.geometry.attributes.position.array;
-                    for (let i = 0; i < count2 * 3; i++) {
-                        positions[i] += (positionsTarget[i] - positions[i]) * 0.05;
-                    }
-                    particlesThree2.geometry.attributes.position.needsUpdate = true;
-
-                    let targetExpansion = 1.0 + Math.sin(clock.getElapsedTime()) * 0.1;
-                    particlesThree2.scale.setScalar(targetExpansion);
-
-                    particlesThree2.rotation.y += 0.002;
-                    particlesThree2.rotation.x += 0.000;
-
-                    renderer.render(scene, camera);
-                }
-            }
-            animate();
-
-            window.addEventListener('resize', () => {
-                camera.aspect = window.innerWidth / window.innerHeight;
-                camera.updateProjectionMatrix();
-                renderer.setSize(window.innerWidth, window.innerHeight);
-            });
-        }
-
-
-
-
-        // ==========================================
-        // THREE.JS backgrounds (unchanged - omitted for brevity in diff)
-        // ==========================================
-        // [initThreeJSBg, initThreeJSBg2, setBgAnimMode functions omitted in this write - they are preserved from original]
-
-        const bgAnimSelect = document.getElementById('bgAnimSelect');
-        const bgMeshContainer = document.getElementById('bgMeshContainer');
-        const bgParticlesContainer = document.getElementById('bgParticlesContainer');
-        const bgThreeContainer = document.getElementById('bgThreeContainer');
-        const bgThree2Container = document.getElementById('bgThree2Container');
-        let bgAnimMode = store.getItem('bgAnimMode') || 'none';
-
-        function setBgAnimMode(mode) {
-            bgAnimMode = mode;
-            if (bgAnimSelect) bgAnimSelect.value = mode;
-            store.setItem('bgAnimMode', mode);
-            if (bgMeshContainer) bgMeshContainer.style.opacity = mode === 'mesh' ? '1' : '0';
-            if (bgThreeContainer) {
-                bgThreeContainer.style.opacity = mode === 'threejs' ? '1' : '0';
-                if (mode === 'threejs') initThreeJSBg();
-            }
-            if (bgThree2Container) {
-                bgThree2Container.style.opacity = mode === 'threejs2' ? '1' : '0';
-                if (mode === 'threejs2') initThreeJSBg2();
-            }
-            if (bgParticlesContainer) {
-                bgParticlesContainer.style.opacity = mode === 'bubbles' ? '1' : '0';
-                if (mode === 'bubbles' && bgParticlesContainer.children.length === 0) {
-                    for (let i = 0; i < 12; i++) {
-                        const p = document.createElement('div');
-                        p.className = 'particle';
-                        const size = Math.random() * 40 + 20;
-                        p.style.width = `${size}px`; p.style.height = `${size}px`;
-                        p.style.left = `${Math.random() * 100}vw`;
-                        p.style.animationDuration = `${Math.random() * 8 + 6}s`;
-                        p.style.animationDelay = `${Math.random() * 5}s`;
-                        bgParticlesContainer.appendChild(p);
-                    }
-                } else if (mode !== 'bubbles') { bgParticlesContainer.innerHTML = ''; }
-            }
-        }
-        setBgAnimMode(bgAnimMode);
-        if (bgAnimSelect) bgAnimSelect.addEventListener('change', (e) => setBgAnimMode(e.target.value));
 
         const deleteConfirmModal = document.getElementById('deleteConfirmModal');
         const cancelDeleteBtn = document.getElementById('cancelDeleteBtn');
@@ -2802,6 +2296,14 @@
             if (isOnline && schedPending) sendScheduleToEsp();
             updateTimerUI();
             updateFwInfo();
+            const sehat = (id, baik, teks) => { const e = document.getElementById(id); e.className = baik === null ? '' : baik ? 'ok' : 'buruk'; e.lastElementChild.textContent = teks; };
+            sehat('sWifi', isOnline ? espRssiValue > -75 : false, !isOnline ? 'WiFi putus' : espRssiValue > -75 ? 'WiFi baik' : 'WiFi lemah');
+            sehat('sSensor', isOnline ? sensorOk : null, !isOnline ? 'Sensor ?' : sensorOk ? 'Sensor baik' : 'Sensor mati');
+            sehat('sFw', isOnline && espFw ? true : null, isOnline && espFw ? 'Alat ' + espFw : 'Alat ?');
+            document.getElementById('sListrik').style.display = isOnline && espListrik >= 0 ? '' : 'none';
+            sehat('sListrik', espListrik === 1, espListrik === 1 ? 'Listrik ada' : 'Listrik padam');
+            const jr = isDemoMode ? Math.round(100 - currentWaterLevel * 0.75) : espJarak;
+            if (isOnline && sensorOk && jr >= 0 && jr !== riwayatJarak[0]) riwayatJarak = [jr, ...riwayatJarak].slice(0, 6);
 
             schedToggle.checked = scheduleEnabled;
             if (scheduleEnabled) { schedulerList.classList.remove('disabled'); addScheduleBtn.classList.remove('disabled'); }
@@ -3188,6 +2690,11 @@
             gema_.setAttribute('d', terbaca || dekat ? `M${-x} ${y}A${r} ${r} 0 0 0 ${x} ${y}` : '');
             gema_.setAttribute('stroke', terbaca ? '#22d3ee' : '#ef4444');
             el('sensorCm').textContent = terbaca ? jarak + ' cm' : '';
+            // jejak: sampai 5 bacaan sebelumnya, makin lama makin pudar
+            el('sensorJejak').innerHTML = !terbaca ? '' : riwayatJarak.slice(1).map((c, i) => {
+                const rr = Math.min(120, c) * 1.8, xx = rr * Math.sin(25 * Math.PI / 180), yy = 20 + rr * Math.cos(25 * Math.PI / 180);
+                return `<path d="M${-xx} ${yy}A${rr} ${rr} 0 0 0 ${xx} ${yy}" opacity="${0.5 - i * 0.09}"/>`;
+            }).join('');
             el('sensorCm').setAttribute('y', Math.min(244, 20 + r + 16));
             el('sensorSapu').style.display = ada ? '' : 'none';
             const lebar = Math.round(2 * jarak * Math.tan(25 * Math.PI / 180));
@@ -3309,7 +2816,7 @@
         }
         // v3.22.0: saklar per jenis notifikasi; kunci = jenis yang dikirim SanyoService
         const JENIS_NOTIF = { prayer: ['azan', 'Notifikasi waktu salat'], water_low: ['air', 'Air hampir habis'], water_high: ['air', 'Tangki hampir penuh'],
-            dry_run: ['air', 'Air tidak naik (sumur kering)'], timer: ['pompa', 'Timer selesai'], max_run: ['pompa', 'Pompa diputus (terlalu lama)'], offline: ['pompa', 'Alat offline'] };
+            dry_run: ['air', 'Air tidak naik (sumur kering)'], timer: ['pompa', 'Timer selesai'], max_run: ['pompa', 'Pompa diputus (terlalu lama)'], sensor: ['air', 'Sensor jarak bermasalah'], listrik: ['pompa', 'Listrik padam / menyala'], offline: ['pompa', 'Alat offline'] };
         const notifTypes = document.getElementById('notifSetModal');
         Object.entries(JENIS_NOTIF).forEach(([k, [grup, n]]) => notifTypes.querySelector('[data-grup="' + grup + '"]').insertAdjacentHTML('beforeend',
             '<div class="control-row" style="margin-top:12px;"><span class="control-desc">' + n + '</span><label class="switch"><input type="checkbox" data-notif="' + k + '" aria-label="' + n + '"><span class="slider"></span></label></div>'));

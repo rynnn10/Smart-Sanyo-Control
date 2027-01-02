@@ -51,7 +51,7 @@ try {
     await sleep(4000);
     await shot('1-asli');
     assert.deepEqual(requests.filter(u => /^https?:/.test(u) && !u.includes('api.github.com')), [], 'tanpa aset dari internet');
-    assert.ok(await js(`document.fonts.check('700 16px "Plus Jakarta Sans"') && typeof THREE === 'object'`), 'aset lokal termuat');
+    assert.ok(await js(`document.fonts.check('700 16px "Plus Jakarta Sans"')`), 'aset lokal termuat');
 
     for (const tab of ['tab-jadwal', 'historyModal', 'settingsModal', 'tab-home']) {
         await js(`document.querySelector('[data-tab="${tab}"]').click()`); await sleep(500); await shot('tab-' + tab);
