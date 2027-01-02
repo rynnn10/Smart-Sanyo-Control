@@ -20,7 +20,7 @@ $inject = @'
 $html = $html -replace '</head>', $inject
 
 Set-Content -Path (Join-Path $web 'index.html') -Value $html -Encoding UTF8
-Copy-Item (Join-Path $assets 'demo.js'), (Join-Path $assets 'riwayat.js'), (Join-Path $assets 'wiring.svg') $web -Force
+Copy-Item (Join-Path $assets 'demo.js'), (Join-Path $assets 'riwayat.js'), (Join-Path $assets 'wiring.png') $web -Force
 Copy-Item (Join-Path $assets 'logo.png'), (Join-Path $assets 'logo-kecil.png') $web -Force
 Copy-Item (Join-Path $assets 'vendor') $web -Recurse -Force
 Copy-Item (Join-Path $assets 'config.js') (Join-Path $web 'config.js') -Force

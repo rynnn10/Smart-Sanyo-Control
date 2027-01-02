@@ -1,5 +1,7 @@
 # Catatan Perubahan
 
+## 3.26.0 (2027-01-02)
+- Ubah: gambar wiring hanya bagian kontrol dengan adaptor 5V => sesuai alat: adaptor 12V, charger 2S, BMS, baterai 2S2P, dua step-down, kontrol, dan 220V
 ## 3.25.0 (2027-01-02)
 - Ubah: pompa dimatikan sempat tampil menyala lagi sebentar => tampilan tetap sesuai tombol sampai alat mengonfirmasi
 - Tambah: gambar wiring di Info & Panduan (sementara, belum dicek di rangkaian asli)

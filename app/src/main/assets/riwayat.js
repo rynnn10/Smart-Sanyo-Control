@@ -2,6 +2,13 @@
 const RIWAYAT = {
  "app": [
   {
+   "versi": "3.26.0",
+   "tanggal": "2027-01-02",
+   "catatan": [
+    "Ubah: gambar wiring hanya bagian kontrol dengan adaptor 5V => sesuai alat: adaptor 12V, charger 2S, BMS, baterai 2S2P, dua step-down, kontrol, dan 220V"
+   ]
+  },
+  {
    "versi": "3.25.0",
    "tanggal": "2027-01-02",
    "catatan": [

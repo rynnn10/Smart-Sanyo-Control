@@ -42,8 +42,8 @@ android {
     // v3.16.0: AzanKeyAccessibilityService — tombol volume matikan azan walau app di
     //   background/layar terkunci (opsional, user aktifkan manual di Pengaturan >
     //   Aksesibilitas; tak bisa auto-grant). Status & tombol buka pengaturan ada di app.
-    versionCode = 39
-    versionName = "3.25.0" // 02/01/2027 - tombol pompa tak berkedip, gambar wiring
+    versionCode = 40
+    versionName = "3.26.0" // 02/01/2027 - gambar wiring UPS
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
