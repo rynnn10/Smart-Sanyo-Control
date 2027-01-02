@@ -1358,7 +1358,7 @@
                 </button>
                 <div class="dev-note" id="fwInfo" style="margin-top:8px;"></div>
             </div>
-        <div class="footer">Dibuat oleh Riyan &copy; 2026 · Versi <span id="appVersion">3.29.0</span><br><span
+        <div class="footer">Dibuat oleh Riyan &copy; 2026 · Versi <span id="appVersion">3.29.1</span><br><span
                 style="font-size: 0.65rem; opacity: 0.6; display: block; margin-top: 4px;"><i
                     class="fa-regular fa-calendar-check"></i> Update: <span id="buildTimestamp">memuat...</span></span>
         </div>
@@ -1487,14 +1487,14 @@
             <div style="padding: 20px; overflow-y: auto; max-height: 70vh;">
                 <!-- v3.5.0: modal wiring diperluas jadi Info & Panduan -->
                 <p style="color: var(--accent-cyan); font-weight: 700; font-size: 0.9rem; margin-bottom: 6px;"><i class="fa-solid fa-house-signal"></i> Tentang</p>
-                <p style="color: var(--text-secondary); font-size: 0.82rem; line-height: 1.6; margin-bottom: 16px;">Smart Sanyo Control memantau level air tangki (sensor JSN-SR04T) dan mengendalikan pompa via relay, terhubung <b>WeMos D1 Mini (ESP8266)</b> ke aplikasi lewat <b>MQTT</b> (broker publik <code>broker.emqx.io</code>) — tanpa server sendiri. Bisa dipakai dari APK & website sekaligus, tersinkron lintas perangkat.</p>
+                <p style="color: var(--text-secondary); font-size: 0.82rem; line-height: 1.6; margin-bottom: 16px;">Smart Sanyo Control memantau level air tangki (sensor AJ-SR04M) dan mengendalikan pompa via relay, terhubung <b>WeMos D1 Mini (ESP8266)</b> ke aplikasi lewat <b>MQTT</b> (broker publik <code>broker.emqx.io</code>) — tanpa server sendiri. Bisa dipakai dari APK & website sekaligus, tersinkron lintas perangkat.</p>
 
                 <p style="color: var(--accent-cyan); font-weight: 700; font-size: 0.9rem; margin-bottom: 6px;"><i class="fa-solid fa-list-check"></i> Cara Pakai</p>
                 <ul style="color: var(--text-secondary); font-size: 0.8rem; line-height: 1.75; padding-left: 18px; margin-bottom: 16px;">
                     <li><b>Kontrol pompa:</b> tombol Nyalakan/Matikan Saklar di halaman utama (kirim perintah langsung ke ESP). Terkunci otomatis kalau alat belum nyala/terhubung (badge OFFLINE) — perintah tak berguna kalau ESP tak menerimanya.</li>
                     <li><b>Auto Mode:</b> buka kartu <i>Auto Mode</i> → atur <b>Batas Hidup</b> (pompa hidup saat air kritis) &amp; <b>Batas Mati</b> (pompa mati saat penuh), masing-masing bisa diaktifkan sendiri + diatur persennya. Juga terkunci saat alat OFFLINE.</li>
                     <li><b>Jadwal harian:</b> aktifkan Jadwal → tambah waktu ON/OFF &amp; hari → Simpan (dikirim ke ESP, dieksekusi walau HP mati).</li>
-                    <li><b>Ketinggian air realtime:</b> persen ditampilkan hanya kalau alat online &amp; sensor jarak terdeteksi. Jika sensor JSN-SR04T lepas/putus kabel, ditampilkan "Sensor Tidak Terpasang" (bukan angka karangan), dan batas otomatis ESP ikut dibekukan sampai sensor terpasang lagi.</li>
+                    <li><b>Ketinggian air realtime:</b> persen ditampilkan hanya kalau alat online &amp; sensor jarak terdeteksi. Jika sensor AJ-SR04M lepas/putus kabel, ditampilkan "Sensor Tidak Terpasang" (bukan angka karangan), dan batas otomatis ESP ikut dibekukan sampai sensor terpasang lagi.</li>
                     <li><b>Jadwal Solat &amp; Azan:</b> ambil via <i>Auto Lokasi</i> (GPS) atau isi manual → azan berbunyi tiap waktu solat (tetap jalan walau app ditutup). Geser semua jadwal ±menit via kolom offset (nilai di kolom = offset yang sedang tersimpan, ubah lalu Simpan).</li>
                     <li><b>Matikan suara azan cepat:</b> pencet tombol volume HP mana saja saat azan berbunyi, atau tekan "Matikan Azan" di notifikasi. Tidak perlu pengaturan apa pun.</li>
                     <li><b>Buzzer:</b> ESP berbunyi 5× otomatis tiap waktu solat tiba (terpisah dari suara azan). Nyala/mati &amp; tombol <i>Tes</i> ada di Pengaturan → Buzzer.</li>
@@ -1582,7 +1582,7 @@
                         </tr>
                         <tr>
                             <td style="padding: 10px 8px; border-bottom: 1px solid rgba(255,255,255,0.05);" rowspan="3">
-                                <b>JSN-SR04T Waterproof</b>
+                                <b>AJ-SR04M Waterproof</b>
                             </td>
                             <td
                                 style="padding: 10px 8px; text-align: center; border-bottom: 1px solid rgba(255,255,255,0.05);">

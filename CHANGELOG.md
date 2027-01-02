@@ -1,5 +1,9 @@
 # Catatan Perubahan
 
+## 3.29.1 (2027-01-02)
+- Ubah: sudut pandang model 3D => sama dengan foto alat dari atas (tutup di kanan, kipas di bawah)
+- Ubah: papan sensor di model membujur => melintang, ditambah adaptor 12V
+- Ubah: nama sensor JSN-SR04T => AJ-SR04M sesuai tulisan di papan
 ## 3.29.0 (2027-01-02)
 - Tambah: panduan bongkar dan pasang ulang lengkap, dengan gambar pin D1 Mini, pad BMS, dan arah dioda
 - Tambah: cubit dua jari untuk memperbesar gambar di titik mana pun, ketuk dua kali untuk perbesar cepat

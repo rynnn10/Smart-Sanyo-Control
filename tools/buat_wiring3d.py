@@ -74,7 +74,7 @@ def label(x, y, z, isi):
     c.body, c.size, c.align_x, c.align_y = isi, 0.72, "CENTER", "CENTER"
     c.font = bpy.data.fonts.load("C:/Windows/Fonts/segoeuib.ttf", check_existing=True)
     t = bpy.data.objects.new("t", c)
-    t.location, t.rotation_euler = P(x, y, z), (math.radians(KEMIRINGAN), 0, 0)
+    t.location, t.rotation_euler = P(x, y, z), (math.radians(KEMIRINGAN), 0, math.pi)
     sc.collection.objects.link(t)
     jadi(t, "#0b1220")
     lebar = len(isi) * 0.43 + 0.5
@@ -133,7 +133,7 @@ if "depan" in sys.argv:
 
 # meja
 # meja
-balok(-560, 300, 1700, 2000, -1.2, -0.5, "#4a4e55", 0)
+balok(-900, 0, 2100, 2500, -1.2, -0.5, "#4a4e55", 0)
 
 
 def kotak_alat(x1, y1, x2, y2, tinggi):
@@ -215,11 +215,11 @@ balok(820, 1220, 965, 1330, 1.9, 2.1, PCB_BIRU)  # D1 Mini rebah
 balok(830, 1245, 890, 1305, 2.1, 2.4, PERAK)  # modul ESP
 balok(950, 1255, 985, 1295, 2.1, 2.4, PERAK)  # USB
 
-balok(636, 1165, 650, 1365, 1.2, 3.4, PCB_BIRU)  # papan sensor AJ-SR04M, berdiri
-balok(600, 1180, 636, 1225, 1.8, 2.8, PUTIH)  # soket kabel probe
-balok(590, 1335, 636, 1380, 1.4, 2.6, PERAK)
-for y in (1250, 1285):
-    balok(650, y, 658, y + 25, 1.8, 2.6, HITAM)
+balok(608, 1200, 780, 1250, 1.2, 2.9, HITAM, 0.02)  # kaki papan sensor
+balok(600, 1190, 790, 1262, 2.9, 3.1, PCB_BIRU)  # papan sensor AJ-SR04M, melintang
+balok(668, 1176, 706, 1212, 3.1, 3.6, PUTIH)  # soket kabel probe
+for x in (615, 735):
+    balok(x, 1215, x + 35, 1245, 3.1, 3.4, HITAM)
 
 balok(500, 972, 770, 1055, 0.35, 0.6, "#c1272d")  # step-down merah, USB keluar dinding kiri
 balok(448, 985, 520, 1045, 0.6, 1.9, PERAK)
@@ -247,7 +247,7 @@ tegak(1330, 860, -0.5, 1.6, 1.25, HITAM)  # probe sensor
 tegak(1330, 860, 1.6, 2.0, 0.9, "#33363c")
 
 # ---------- kabel ----------
-kabel(KABEL_HITAM, [(1300, 870, 0.3), (1180, 840, -0.3), (1080, 700, -0.3), (960, 560, -0.3), (1070, 560, -0.2), (900, 700, -0.3), (700, 730, 0.5), (590, 790, 3.0), (570, 960, 3.2), (560, 1120, 2.8), (600, 1200, 2.3)], 0.14)
+kabel(KABEL_HITAM, [(1300, 870, 0.3), (1180, 840, -0.3), (1080, 700, -0.3), (960, 560, -0.3), (1070, 560, -0.2), (900, 700, -0.3), (700, 730, 0.5), (650, 800, 3.0), (660, 980, 3.6), (680, 1100, 3.8), (687, 1190, 3.5)], 0.14)
 for i in range(4):  # lilitan kabel sensor
     d = i * 14
     kabel(KABEL_HITAM, [(960 + d, 640 - d, -0.3), (1060 + d, 560, -0.2 + i * 0.1), (1100, 600 + d, -0.3), (970, 720 - d, -0.3), (900 + d, 690, -0.3)], 0.13)
@@ -278,20 +278,26 @@ kabel(MERAH, [(895, 815, 3.0), (950, 880, 2.4), (1030, 940, 1.6), (1018, 978, 0.
 kabel(KABEL_HITAM, [(915, 815, 2.6), (975, 890, 2.0), (1045, 965, 1.4), (1022, 990, 0.7)])
 kabel(MERAH, [(598, 1115, 1.4), (640, 1070, 2.2), (720, 1065, 1.8), (755, 1035, 1.5)])
 kabel(MERAH, [(598, 1130, 1.3), (620, 1125, 1.2), (655, 1120, 0.75)])
-kabel(KABEL_HITAM, [(455, 1125, 1.2), (390, 1150, 2.6), (300, 1420, 1.0), (60, 1500, -0.3), (-150, 1600, -0.3), (-330, 1500, -0.3)], 0.17)
+kabel(KABEL_HITAM, [(455, 1125, 1.2), (442, 960, 2.8), (400, 690, 1.6), (260, 560, 0.2), (90, 520, -0.1)], 0.17)
+balok(-170, 440, 100, 600, -0.5, 0.9, "#15161a", 0.25)  # adaptor 12V 3A
+kabel(KABEL_HITAM, [(-170, 520, -0.1), (-230, 500, -0.3), (-250, 420, -0.3), (-215, 360, -0.3)], 0.15)
+balok(-245, 300, -185, 360, -0.5, 0.4, "#15161a", 0.2)  # steker
+for x in (-230, -200):
+    silinder(P(x, 265, -0.05), P(x, 305, -0.05), 0.1, PERAK, 0)
 
-for x, y, z, t in ((-10, 690, 3.0, "Baterai 18650"), (180, 880, 4.6, "BMS 2S"), (150, 1440, 3.4, "Charger"), (360, 780, 3.4, "LCD 16x2"),
-                   (270, 1000, 5.6, "Saklar daya"), (270, 1310, 3.4, "Tombol ON/OFF"), (620, 930, 5.0, "Step-down USB"), (1060, 1100, 4.2, "Step-down 5V"),
-                   (860, 735, 5.2, "Kipas"), (520, 1180, 4.6, "Colokan 12V"), (850, 1110, 2.6, "Dioda"), (890, 1275, 5.6, "D1 Mini"),
-                   (700, 1660, 3.6, "Relay 30A"), (840, 1420, 4.6, "Breadboard"), (360, 1500, 1.0, "Sensor AJ-SR04M"), (1330, 960, 3.4, "Probe air"), (-200, 1051, 2.0, "Tombol baterai")):
+for x, y, z, t in ((-10, 690, 3.0, "Baterai 18650"), (120, 860, 4.6, "BMS 2S"), (100, 1440, 3.4, "Charger"), (370, 800, 3.4, "LCD 16x2"),
+                   (300, 900, 4.0, "Saklar daya"), (270, 1350, 3.4, "Tombol ON/OFF"), (620, 930, 4.0, "Step-down USB"), (1020, 930, 3.6, "Step-down 5V"),
+                   (860, 735, 5.2, "Kipas"), (500, 1200, 3.0, "Colokan 12V"), (760, 1070, 2.4, "Dioda"), (960, 1370, 4.0, "D1 Mini"),
+                   (690, 1660, 3.6, "Relay 30A"), (1120, 1250, 3.0, "Breadboard"), (660, 1330, 5.0, "Sensor AJ-SR04M"), (1330, 960, 3.4, "Probe air"),
+                   (-150, 1150, 3.0, "Tombol baterai"), (-35, 390, 2.0, "Adaptor 12V 3A")):
     label(x, y, z, t)
 
 sudut = math.radians(KEMIRINGAN)
 cam = bpy.data.cameras.new("c")
-cam.type, cam.ortho_scale = "ORTHO", 35
+cam.type, cam.ortho_scale = "ORTHO", 40
 kamera = bpy.data.objects.new("c", cam)
-kamera.location = P(615, 1170) + Vector((0, -math.sin(sudut), math.cos(sudut))) * 60
-kamera.rotation_euler = (sudut, 0, 0)
+kamera.location = P(580, 1150) + Vector((0, math.sin(sudut), math.cos(sudut))) * 60
+kamera.rotation_euler = (sudut, 0, math.pi)
 sc.collection.objects.link(kamera)
 sc.camera = kamera
 sc.render.engine = "BLENDER_WORKBENCH"
