@@ -2,6 +2,13 @@
 const RIWAYAT = {
  "app": [
   {
+   "versi": "3.31.0",
+   "tanggal": "2027-01-02",
+   "catatan": [
+    "Ubah: simulasi sensor berupa gambar tangki => tampilan radar: kerucut area baca, cincin jarak, garis sapu, dan lebar area di jarak itu"
+   ]
+  },
+  {
    "versi": "3.30.0",
    "tanggal": "2027-01-02",
    "catatan": [

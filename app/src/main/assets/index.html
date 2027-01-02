@@ -1114,10 +1114,8 @@
         .pnd summary { cursor:pointer; font-weight:700; color:var(--text-primary); }
         .pnd ul, .pnd ol { padding-left:20px; margin:8px 0 0; }
         .pnd li { margin-bottom:4px; }
-        #sensorGelombang path { animation:gema 1.2s linear infinite; opacity:0; }
-        #sensorGelombang path:nth-child(2) { animation-delay:.4s; }
-        #sensorGelombang path:nth-child(3) { animation-delay:.8s; }
-        @keyframes gema { from { transform:translateY(0); opacity:1; } to { transform:translateY(40px); opacity:0; } }
+        #sensorSapu { transform-origin:0px 20px; animation:sapu 2.4s ease-in-out infinite alternate; }
+        @keyframes sapu { from { transform:rotate(-25deg); } to { transform:rotate(25deg); } }
     </style>
 </head>
 
@@ -1363,7 +1361,7 @@
                 </button>
                 <div class="dev-note" id="fwInfo" style="margin-top:8px;"></div>
             </div>
-        <div class="footer">Dibuat oleh Riyan &copy; 2026 · Versi <span id="appVersion">3.30.0</span><br><span
+        <div class="footer">Dibuat oleh Riyan &copy; 2026 · Versi <span id="appVersion">3.31.0</span><br><span
                 style="font-size: 0.65rem; opacity: 0.6; display: block; margin-top: 4px;"><i
                     class="fa-regular fa-calendar-check"></i> Update: <span id="buildTimestamp">memuat...</span></span>
         </div>
@@ -1490,15 +1488,16 @@
                 <button class="close-btn" id="closeSensorBtn"><i class="fa-solid fa-xmark"></i></button>
             </div>
             <div style="padding: 16px; overflow-y: auto; max-height: 72vh;">
-                <svg id="sensorSvg" viewBox="0 0 220 225" style="width:100%; max-height:46vh; display:block;" aria-label="Tangki dan sensor jarak">
-                    <rect x="40" y="25" width="140" height="190" rx="8" fill="none" stroke="var(--text-secondary)" stroke-width="3"/>
-                    <rect id="sensorAir" x="43" y="210" width="134" height="2" fill="#1e90ff" opacity="0.75"/>
-                    <rect x="43" y="28" width="134" height="42" fill="#f59e0b" opacity="0.15"/>
-                    <text x="177" y="66" font-size="9" text-anchor="end" fill="var(--text-secondary)">zona buta &lt; 25 cm</text>
-                    <rect x="92" y="14" width="36" height="16" rx="4" fill="#475569"/>
-                    <g id="sensorGelombang" fill="none" stroke="#22d3ee" stroke-width="2"><path d="M95 34q15 10 30 0"/><path d="M88 34q22 20 44 0"/><path d="M81 34q29 30 58 0"/></g>
-                    <line id="sensorGaris" x1="64" y1="30" x2="64" y2="210" stroke="var(--text-primary)" stroke-dasharray="4 3"/>
-                    <text id="sensorCm" x="72" y="120" font-size="16" font-weight="700" fill="var(--text-primary)"></text>
+                <svg id="sensorSvg" viewBox="-128 0 266 250" style="width:100%; max-height:48vh; display:block; background:#04130e; border-radius:14px;" aria-label="Radar area baca sensor jarak">
+                    <path d="M0 20L-91.3 215.8A216 216 0 0 0 91.3 215.8Z" fill="#0b2a1d"/>
+                    <path d="M0 20L-19.0 60.8A45 45 0 0 0 19.0 60.8Z" fill="#f59e0b" opacity="0.35"/>
+                    <path d="M-19.0 60.8A45 45 0 0 0 19.0 60.8" fill="none" stroke="#1f6f4a" stroke-width="1"/><text x="24.0" y="63.8" font-size="9" fill="#5fbf8f">25 cm</text><path d="M-38.0 101.6A90 90 0 0 0 38.0 101.6" fill="none" stroke="#1f6f4a" stroke-width="1"/><text x="43.0" y="104.6" font-size="9" fill="#5fbf8f">50 cm</text><path d="M-57.1 142.4A135 135 0 0 0 57.1 142.4" fill="none" stroke="#1f6f4a" stroke-width="1"/><text x="62.1" y="145.4" font-size="9" fill="#5fbf8f">75 cm</text><path d="M-76.1 183.1A180 180 0 0 0 76.1 183.1" fill="none" stroke="#1f6f4a" stroke-width="1"/><text x="81.1" y="186.1" font-size="9" fill="#5fbf8f">100 cm</text><path d="M-91.3 215.8A216 216 0 0 0 91.3 215.8" fill="none" stroke="#1f6f4a" stroke-width="1"/><text x="96.3" y="218.8" font-size="9" fill="#5fbf8f">120 cm</text>
+                    <path d="M0 20L-91.3 215.8M0 20L91.3 215.8" stroke="#34d399" stroke-width="1.5" fill="none"/>
+                    <g id="sensorSapu"><line x1="0" y1="20" x2="0" y2="236" stroke="#6ee7b7" stroke-width="2" opacity="0.8"/></g>
+                    <path id="sensorGema" fill="none" stroke="#22d3ee" stroke-width="5" stroke-linecap="round"/>
+                    <text id="sensorCm" x="0" y="0" font-size="15" font-weight="700" fill="#ffffff" text-anchor="middle"></text>
+                    <rect x="-18" y="6" width="36" height="16" rx="4" fill="#94a3b8"/>
+                    <text x="-122" y="18" font-size="9" fill="#5fbf8f">sudut 50°</text>
                 </svg>
                 <div id="sensorTeks" class="dev-note" style="font-size:0.85rem; line-height:1.8; margin-top:10px;"></div>
             </div>
@@ -3182,21 +3181,26 @@
             const ada = isOnline && sensorOk && jarak !== undefined;
             const terbaca = ada && jarak >= 0;
             const dekat = ada && jarak < 0 && gema > 0;
-            const y = terbaca ? 30 + Math.min(100, jarak) * 1.8 : dekat ? 55 : 212;
-            el('sensorAir').setAttribute('y', Math.min(y, 210));
-            el('sensorAir').setAttribute('height', Math.max(2, 212 - y));
-            el('sensorGaris').setAttribute('y2', y);
+            // Radar: busur biru = jarak gema; merah = gema di luar rentang (terlalu dekat/jauh)
+            const cm = terbaca ? jarak : 15;
+            const r = Math.min(120, cm) * 1.8, x = r * Math.sin(25 * Math.PI / 180), y = 20 + r * Math.cos(25 * Math.PI / 180);
+            const gema_ = el('sensorGema');
+            gema_.setAttribute('d', terbaca || dekat ? `M${-x} ${y}A${r} ${r} 0 0 0 ${x} ${y}` : '');
+            gema_.setAttribute('stroke', terbaca ? '#22d3ee' : '#ef4444');
             el('sensorCm').textContent = terbaca ? jarak + ' cm' : '';
-            el('sensorGelombang').style.display = ada && gema > 0 ? '' : 'none';
+            el('sensorCm').setAttribute('y', Math.min(244, 20 + r + 16));
+            el('sensorSapu').style.display = ada ? '' : 'none';
+            const lebar = Math.round(2 * jarak * Math.tan(25 * Math.PI / 180));
             let isi;
             if (!isOnline) isi = 'Alat offline: belum ada bacaan.';
             else if (!sensorOk) isi = '<b>Tidak ada gema (0/5).</b> Cek kabel sensor TRIG, ECHO, dan daya.';
             else if (jarak === undefined) isi = 'Alat belum mengirim jarak. Perbarui firmware alat ke 2.22.0.';
             else if (dekat) isi = `Gema ${gema}/5, tetapi lebih dekat dari 25 cm atau lebih jauh dari 400 cm: dianggap <b>penuh</b>.`;
-            else isi = `Jarak sensor ke air: <b>${jarak} cm</b><br>` +
+            else isi = `Jarak sensor ke air: <b>${jarak} cm</b><br>Lebar area baca di jarak itu: <b>±${lebar} cm</b><br>` +
                 (uji || espMentah < 0 ? '' : `Bacaan mentah: ${espMentah} cm${espMentah !== jarak ? ' (lonjakan ditahan)' : ''}<br>`) +
                 `Gema diterima: ${gema}/5<br>Level: (100 − ${jarak}) ÷ 75 = <b>${currentWaterLevel}%</b><br>100 cm = kosong, 25 cm = penuh` +
-                (uji ? '<br><i>Mode uji coba: angka contoh, bukan dari sensor.</i>' : '');
+                (uji ? '<br><i>Mode uji coba: angka contoh, bukan dari sensor.</i>' : '') +
+                '<br><span style="opacity:.7">Sensor hanya mengukur satu jarak: benda apa pun di dalam kerucut (dinding, pipa) bisa terbaca. Sudut 50° perkiraan.</span>';
             el('sensorTeks').innerHTML = isi;
         }
         document.getElementById('sensorBtn').addEventListener('click', () => { sensorModal.classList.add('show'); gambarSensor(); });

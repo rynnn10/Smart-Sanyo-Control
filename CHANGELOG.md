@@ -1,5 +1,7 @@
 # Catatan Perubahan
 
+## 3.31.0 (2027-01-02)
+- Ubah: simulasi sensor berupa gambar tangki => tampilan radar: kerucut area baca, cincin jarak, garis sapu, dan lebar area di jarak itu
 ## 3.30.0 (2027-01-02)
 - Tambah: Simulasi sensor di Beranda: gambar tangki dan jarak dari bacaan alat yang sebenarnya (butuh firmware alat 2.22.0)
 ## 3.29.2 (2027-01-02)
