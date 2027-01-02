@@ -1,5 +1,8 @@
 # Catatan Perubahan
 
+## 3.28.1 (2027-01-02)
+- Tambah: gambar tampak depan box (saklar daya, LCD, tombol ON dan OFF)
+- Ubah: model dan video 3D kurang mirip => disesuaikan dengan foto alat (posisi D1 Mini, papan sensor, step-down, colokan 12V, dioda, charger)
 ## 3.28.0 (2027-01-02)
 - Tambah: video putar model 3D di Info & Panduan
 - Ubah: ketuk gambar hanya memperbesar di dalam popup => layar penuh mendatar, ketuk lagi untuk memperbesar, tombol X atau Kembali untuk menutup

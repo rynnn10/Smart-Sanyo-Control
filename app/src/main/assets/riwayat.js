@@ -2,6 +2,14 @@
 const RIWAYAT = {
  "app": [
   {
+   "versi": "3.28.1",
+   "tanggal": "2027-01-02",
+   "catatan": [
+    "Tambah: gambar tampak depan box (saklar daya, LCD, tombol ON dan OFF)",
+    "Ubah: model dan video 3D kurang mirip => disesuaikan dengan foto alat (posisi D1 Mini, papan sensor, step-down, colokan 12V, dioda, charger)"
+   ]
+  },
+  {
    "versi": "3.28.0",
    "tanggal": "2027-01-02",
    "catatan": [
