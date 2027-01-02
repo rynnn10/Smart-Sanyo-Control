@@ -1110,6 +1110,10 @@
         .biaya-form label { flex:1; font-size:0.68rem; color:var(--text-secondary); }
         .biaya-form input { width:100%; margin-top:3px; padding:8px 10px; border-radius:10px; border:1px solid var(--glass-border); background:rgba(255,255,255,0.05); color:var(--text-primary); }
 
+        .pnd { border:1px solid var(--glass-border); border-radius:12px; padding:10px 12px; margin-bottom:8px; color:var(--text-secondary); font-size:0.85rem; line-height:1.7; }
+        .pnd summary { cursor:pointer; font-weight:700; color:var(--text-primary); }
+        .pnd ul, .pnd ol { padding-left:20px; margin:8px 0 0; }
+        .pnd li { margin-bottom:4px; }
     </style>
 </head>
 
@@ -1318,7 +1322,7 @@
                 <div class="control-row" style="margin-top:16px; align-items:flex-start; flex-direction:column; gap:10px;">
                     <div class="control-label-wrapper"><span class="control-title"><i class="fa-solid fa-palette" style="color:var(--accent-cyan);margin-right:6px;"></i>Tema Aplikasi</span><span class="control-desc">Pilih warna tampilan</span></div>
                     <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; width:100%;">
-                        <button class="theme-btn active" data-theme="ocean" id="themeOcean">🌊 Ocean</button>
+                        <button class="theme-btn" data-theme="ocean" id="themeOcean">🌊 Ocean</button>
                         <button class="theme-btn" data-theme="sunset" id="themeSunset">🌅 Sunset</button>
                         <button class="theme-btn" data-theme="forest" id="themeForest">🌿 Forest</button>
                         <button class="theme-btn" data-theme="purple" id="themePurple">🔮 Purple Night</button>
@@ -1354,7 +1358,7 @@
                 </button>
                 <div class="dev-note" id="fwInfo" style="margin-top:8px;"></div>
             </div>
-        <div class="footer">Dibuat oleh Riyan &copy; 2026 · Versi <span id="appVersion">3.28.1</span><br><span
+        <div class="footer">Dibuat oleh Riyan &copy; 2026 · Versi <span id="appVersion">3.29.0</span><br><span
                 style="font-size: 0.65rem; opacity: 0.6; display: block; margin-top: 4px;"><i
                     class="fa-regular fa-calendar-check"></i> Update: <span id="buildTimestamp">memuat...</span></span>
         </div>
@@ -1467,7 +1471,7 @@
     </div>
 
     <!-- Layar penuh untuk gambar dan video panduan -->
-    <div id="layarPenuh" style="display:none; position:fixed; inset:0; z-index:100000; background:#000; overflow:auto;">
+    <div id="layarPenuh" style="display:none; position:fixed; inset:0; z-index:100000; background:#000; overflow:hidden;">
         <div id="isiLayarPenuh" style="width:100%; height:100%;"></div>
         <button type="button" aria-label="Tutup layar penuh" onclick="tutupLayarPenuh()"
             style="position:fixed; top:12px; right:12px; width:44px; height:44px; border-radius:50%; border:0; background:rgba(255,255,255,0.85); color:#000; font-size:1.2rem;"><i class="fa-solid fa-xmark"></i></button>
@@ -1502,8 +1506,37 @@
                     <li><b>Update Firmware ESP (OTA):</b> Pengaturan → <i>Cek Update Firmware Alat</i>. Alat mengunduh sendiri dari repo privat dan melaporkan persennya. Pompa harus mati.</li>
                 </ul>
 
-                <p style="color: var(--accent-cyan); font-weight: 700; font-size: 0.9rem; margin-bottom: 10px;"><i class="fa-solid fa-diagram-project"></i> Wiring Modul (WeMos D1 Mini)</p>
-                <p class="control-desc" style="margin-bottom:8px;">Daya UPS, kontrol, dan 220V. Garis putus masih dugaan. Ketuk gambar untuk layar penuh.</p>
+                <p style="color: var(--accent-cyan); font-weight: 700; font-size: 0.9rem; margin-bottom: 8px;"><i class="fa-solid fa-screwdriver-wrench"></i> Bongkar & Pasang Ulang</p>
+                <details class="pnd"><summary>1. Baca dulu (keselamatan)</summary>
+<ul><li><b>Cabut adaptor dan listrik 220V</b> sebelum membuka box.</li><li>Matikan <b>tombol hitam kecil</b> di sisi holder (on/off baterai) dan <b>saklar daya</b> hijau di tutup.</li><li>Sebelum menyolder, <b>keluarkan keempat baterai</b>.</li><li>Jangan biarkan sekrup atau potongan kabel tertinggal di dalam box.</li><li>Belum ada sekring di jalur baterai: tutup semua sambungan telanjang dengan heatshrink.</li></ul>
+                </details>
+                <details class="pnd"><summary>2. Isi box (daftar komponen)</summary>
+<ul><li><b>Tutup:</b> 4 baterai 18650 di 2 holder, BMS 2S, charger 2S 8,4V, LCD 16x2 I2C, saklar daya, tombol ON dan OFF, tombol on/off baterai.</li><li><b>Badan:</b> D1 Mini di breadboard, relay 30A, sensor AJ-SR04M, buzzer, step-down merah (USB), step-down biru LM2596 (5V), kipas, colokan 12V, dioda.</li><li><b>Luar:</b> adaptor 12V 3A dan probe sensor air.</li></ul>
+                </details>
+                <details class="pnd"><summary>3. Sebelum mencabut apa pun</summary>
+<ol><li>Foto tegak lurus dan terang: seluruh tutup, seluruh badan, pin D1 Mini, dan pad BMS.</li><li>Beri label selotip di kedua ujung tiap kabel, misalnya D1-RELAY.</li><li>Jangan mengandalkan warna kabel: banyak kabel disambung dan warnanya berganti.</li><li>Catat arah + dan − tiap baterai.</li></ol>
+                </details>
+                <details class="pnd"><summary>4. Urutan bongkar</summary>
+<ol><li>Matikan semua, cabut adaptor.</li><li>Buka 4 sekrup. Angkat tutup pelan-pelan: kabel pendek menghubungkan tutup dan badan.</li><li>Keluarkan baterai dengan jari, jangan dicungkil alat logam.</li><li>Lepas kabel satu per satu sambil memberi label.</li></ol>
+                </details>
+                <details class="pnd"><summary>5. Sambungan pin D1 Mini</summary>
+<img src="pin-d1.svg" alt="Pin D1 Mini" onclick="bukaLayarPenuh(this)" style="width:100%; border-radius:12px; display:block; margin:8px 0;"><ul><li>Relay: IN ke D1, DC+ ke 5V, DC− ke GND, jumper di <b>H</b>.</li><li>Sensor: TRIG ke D2, ECHO ke D3, VCC 5V, GND.</li><li>LCD: SCL ke D5, SDA ke D6, VCC 5V, GND.</li><li>Tombol ON: antara D4 dan GND. Tombol OFF: antara D7 dan GND.</li><li>Buzzer: (+) ke D8, (−) ke GND.</li><li>Semua GND tersambung jadi satu, ikut ke P− BMS.</li><li><b>Perhatian:</b> ECHO mengeluarkan 5V, terlalu tinggi untuk D1 Mini, dan D3 menentukan proses nyala. Kalau alat tidak mau menyala, lepas kabel ECHO dulu.</li></ul>
+                </details>
+                <details class="pnd"><summary>6. Daya dan baterai (UPS)</summary>
+<img src="pad-bms.svg" alt="Pad BMS 2S" onclick="bukaLayarPenuh(this)" style="width:100%; border-radius:12px; display:block; margin:8px 0;"><img src="dioda.svg" alt="Arah dioda" onclick="bukaLayarPenuh(this)" style="width:100%; border-radius:12px; display:block; margin:8px 0;"><ul><li>Tiap holder: 2 sel paralel. Dua holder disambung <b>seri</b> lewat jumper tengah, jumper itu juga ke BM.</li><li>Jumper antar-holder harus disolder kuat. Sambungan kendor di sini pernah membuat alat mati dari baterai.</li><li>Charger 2S 8,4V: dari adaptor 12V, keluarannya ke BMS. Lampu merah = sedang mengisi.</li><li>Dugaan (cocokkan dengan alat): adaptor dan baterai digabung lewat dioda, lalu saklar daya, lalu kedua step-down.</li><li>Step-down biru disetel <b>5,0V</b> dengan multimeter sebelum disambung ke apa pun.</li><li>Step-down merah memberi daya D1 Mini lewat USB.</li></ul>
+                </details>
+                <details class="pnd"><summary>7. Pasang kembali</summary>
+<ol><li>Pasang papan dan modul di tempatnya.</li><li>Sambung GND dulu, lalu 5V, lalu kabel sinyal sesuai label.</li><li>Periksa: tidak ada sambungan telanjang, tidak ada kabel terjepit, dioda tidak terbalik.</li><li>Pasang baterai <b>terakhir</b>, cek arah + dan − dua kali. Kalau hangat atau memercik, langsung lepas.</li><li>Colok adaptor sekitar 10 detik untuk membangunkan BMS.</li><li>Nyalakan tombol baterai dan saklar daya, baru tutup box.</li></ol>
+                </details>
+                <details class="pnd"><summary>8. Tes sesudah dipasang</summary>
+<ol><li>B− ke BM dan BM ke B+ selisihnya di bawah 0,1V.</li><li>Keluaran step-down biru 5,0V.</li><li>LCD menyala dan menampilkan WiFi Berhasil, aplikasi menampilkan alat online.</li><li>Tombol ON dan OFF menggerakkan relay (bunyi klik), buzzer bisa dites dari Pengaturan.</li><li>Cabut adaptor 30 menit: alat tidak boleh restart.</li><li>Baru sesudah itu sambungkan pompa 220V.</li></ol>
+                </details>
+                <details class="pnd"><summary>9. Kalau bermasalah</summary>
+<ul><li><b>Mati saat adaptor dicabut:</b> cek tombol baterai, jumper antar-holder, lalu B+ ke P− harus sekitar 8V. Kalau turun ke nol, colok adaptor 10 detik.</li><li><b>Tegangan baterai rendah:</b> ukur tiap sel. Di bawah 2,5V jangan diisi, ganti.</li><li><b>Alat tidak menyala:</b> lepas kabel ECHO dari D3, coba lagi.</li><li><b>LCD kosong:</b> cek SDA D6 dan SCL D5, putar potensio biru di belakang LCD.</li><li><b>Tidak online:</b> baca pesan di LCD, ikuti cara membuka hotspot pengaturan WiFi.</li></ul>
+                </details>
+
+                <p style="color: var(--accent-cyan); font-weight: 700; font-size: 0.9rem; margin: 16px 0 10px;"><i class="fa-solid fa-diagram-project"></i> Wiring Modul (WeMos D1 Mini)</p>
+                <p class="control-desc" style="margin-bottom:8px;">Daya UPS, kontrol, dan 220V. Garis putus masih dugaan. Ketuk gambar untuk layar penuh, lalu cubit untuk memperbesar di titik mana pun.</p>
                 <p class="control-desc" style="margin-bottom:6px;">Model 3D (jalur kabel perkiraan):</p>
                 <div style="overflow-x:auto; margin-bottom:14px;"><img src="wiring3d.png" alt="Model 3D alat Smart Sanyo" onclick="bukaLayarPenuh(this)" style="width:100%; border-radius:12px; display:block;"></div>
                 <p class="control-desc" style="margin-bottom:6px;">Tampak depan (tutup):</p>
@@ -3049,16 +3082,52 @@
         }
 
         // Wiring & Settings
+        // Zoom gambar layar penuh: cubit dengan dua jari di titik mana pun, geser, ketuk dua kali
+        function pasangZoom(el) {
+            let s = 1, x = 0, y = 0, ketuk = 0;
+            const jari = new Map();
+            el.style.touchAction = 'none';
+            el.style.transformOrigin = '0 0';
+            const pakai = () => {
+                x = Math.min(0, Math.max(el.clientWidth * (1 - s), x));
+                y = Math.min(0, Math.max(el.clientHeight * (1 - s), y));
+                el.style.transform = `translate(${x}px, ${y}px) scale(${s})`;
+            };
+            const besar = (cx, cy, k) => {
+                const n = Math.min(8, Math.max(1, s * k));
+                x = cx - (cx - x) * n / s; y = cy - (cy - y) * n / s; s = n; pakai();
+            };
+            el.addEventListener('pointerdown', e => {
+                jari.set(e.pointerId, { x: e.clientX, y: e.clientY });
+                try { el.setPointerCapture(e.pointerId); } catch (x) { /* jari sintetis */ }
+                if (jari.size > 1) { ketuk = 0; return; }
+                if (e.timeStamp - ketuk < 300) { besar(e.clientX, e.clientY, s > 1 ? 1 / s : 3); ketuk = 0; }
+                else ketuk = e.timeStamp;
+            });
+            el.addEventListener('pointermove', e => {
+                const lama = jari.get(e.pointerId);
+                if (!lama) return;
+                const baru = { x: e.clientX, y: e.clientY };
+                const lain = [...jari].find(([id]) => id !== e.pointerId);
+                x += (baru.x - lama.x) / (lain ? 2 : 1);
+                y += (baru.y - lama.y) / (lain ? 2 : 1);
+                if (lain) {
+                    const j = lain[1], d = p => Math.hypot(p.x - j.x, p.y - j.y);
+                    besar((baru.x + j.x) / 2, (baru.y + j.y) / 2, d(baru) / (d(lama) || 1));
+                }
+                jari.set(e.pointerId, baru);
+                pakai();
+            });
+            ['pointerup', 'pointercancel'].forEach(n => el.addEventListener(n, e => jari.delete(e.pointerId)));
+            el.addEventListener('wheel', e => { e.preventDefault(); besar(e.clientX, e.clientY, e.deltaY < 0 ? 1.2 : 1 / 1.2); }, { passive: false });
+        }
         // Layar penuh: salinan gambar/video, HP diputar ke mendatar selama terbuka. Gambar diketuk = perbesar.
         function bukaLayarPenuh(asal) {
             const salin = asal.cloneNode(true);
             salin.removeAttribute('id');
             salin.style.cssText = 'width:100%; height:100%; object-fit:contain; display:block;';
-            salin.onclick = salin.tagName === 'IMG' ? () => {
-                const besar = salin.style.width === '250%';
-                salin.style.width = besar ? '100%' : '250%';
-                salin.style.height = besar ? '100%' : 'auto';
-            } : null;
+            salin.onclick = null;
+            if (salin.tagName === 'IMG') pasangZoom(salin);
             if (asal.pause) asal.pause();
             document.getElementById('isiLayarPenuh').replaceChildren(salin);
             document.getElementById('layarPenuh').style.display = 'block';
@@ -3259,7 +3328,8 @@
             try { native.setTheme(t); } catch (e) { } // dialog Keluar (native) ikut tema
         }
         document.querySelectorAll('.theme-btn').forEach(b => b.addEventListener('click', () => applyTheme(b.dataset.theme)));
-        applyTheme(store.getItem('appTheme') || 'ocean');
+        if (!store.getItem('temaAwalShonen')) { store.setItem('appTheme', 'shonen'); store.setItem('temaAwalShonen', '1'); }
+        applyTheme(store.getItem('appTheme') || 'shonen');
 
         // ─── NOTIFICATION CENTER ─────────────────────────────────
         // Update: Sel 01/07/2026 [UPDATE] - v3.1.0

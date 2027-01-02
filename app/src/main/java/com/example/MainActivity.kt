@@ -92,7 +92,7 @@ class MainActivity : ComponentActivity() {
 
                 if (showExitDialog) {
                     // Warna dialog mengikuti tema yang dipilih di aplikasi: latar, aksen, teks
-                    val warna = when (getSharedPreferences(SanyoService.PREF_PRAYER, MODE_PRIVATE).getString("theme", "ocean")) {
+                    val warna = when (getSharedPreferences(SanyoService.PREF_PRAYER, MODE_PRIVATE).getString("theme", "shonen")) {
                         "sunset" -> Triple(0xFF2A1A14, 0xFFF97316, 0xFFFFFFFF)
                         "forest" -> Triple(0xFF10261D, 0xFF10B981, 0xFFFFFFFF)
                         "purple" -> Triple(0xFF22163A, 0xFFA855F7, 0xFFFFFFFF)

@@ -188,6 +188,7 @@ for i, (isi, warna) in enumerate((
         ("(!) ECHO sensor 5V terlalu tinggi untuk D1 Mini, dan D3 pin penentu boot. Belum ditangani.", "#fca5a5"),
         ("Baterai 2S2P: penuh 8,4V. Tiap pasang (B− ke BM, BM ke B+) sekitar 4,1V.", "#e2e8f0"),
         ("Baterai hanya menghidupkan kontrol. Pompa tetap butuh PLN.", "#e2e8f0"),
+        ("Tombol hitam kecil di sisi holder: on/off baterai.", "#e2e8f0"),
         ("BAHAYA 220V: kerjakan saat listrik mati, terminal tertutup, jauh dari air.", "#fca5a5"))):
     teks(40, 1550 + i * 32, "• " + isi, 18, warna)
 
@@ -201,6 +202,7 @@ sc.render.engine = "BLENDER_WORKBENCH"
 sc.display.shading.light, sc.display.shading.color_type = "FLAT", "MATERIAL"
 sc.view_settings.view_transform = "Standard"
 sc.render.resolution_x, sc.render.resolution_y = W, H
+sc.render.resolution_percentage = 200
 sc.render.image_settings.file_format = "PNG"
 sc.render.filepath = str(AKAR / "app/src/main/assets/wiring.png")
 bpy.ops.render.render(write_still=True)

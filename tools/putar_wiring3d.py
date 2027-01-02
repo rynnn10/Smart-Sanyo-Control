@@ -23,6 +23,7 @@ cam.ortho_scale = 38
 sc.frame_start, sc.frame_end, sc.render.fps = 1, N, 20
 r = sc.render
 r.resolution_x, r.resolution_y = 1080, 900
+r.resolution_percentage = 100
 d.render_aa = "8"
 r.image_settings.file_format = "FFMPEG"
 r.ffmpeg.format, r.ffmpeg.codec, r.ffmpeg.constant_rate_factor = "MPEG4", "H264", "MEDIUM"

@@ -283,7 +283,7 @@ kabel(KABEL_HITAM, [(455, 1125, 1.2), (390, 1150, 2.6), (300, 1420, 1.0), (60, 1
 for x, y, z, t in ((-10, 690, 3.0, "Baterai 18650"), (180, 880, 4.6, "BMS 2S"), (150, 1440, 3.4, "Charger"), (360, 780, 3.4, "LCD 16x2"),
                    (270, 1000, 5.6, "Saklar daya"), (270, 1310, 3.4, "Tombol ON/OFF"), (620, 930, 5.0, "Step-down USB"), (1060, 1100, 4.2, "Step-down 5V"),
                    (860, 735, 5.2, "Kipas"), (520, 1180, 4.6, "Colokan 12V"), (850, 1110, 2.6, "Dioda"), (890, 1275, 5.6, "D1 Mini"),
-                   (700, 1660, 3.6, "Relay 30A"), (840, 1420, 4.6, "Breadboard"), (360, 1500, 1.0, "Sensor AJ-SR04M"), (1330, 960, 3.4, "Probe air")):
+                   (700, 1660, 3.6, "Relay 30A"), (840, 1420, 4.6, "Breadboard"), (360, 1500, 1.0, "Sensor AJ-SR04M"), (1330, 960, 3.4, "Probe air"), (-200, 1051, 2.0, "Tombol baterai")):
     label(x, y, z, t)
 
 sudut = math.radians(KEMIRINGAN)
@@ -301,5 +301,6 @@ d.shading.shadow_intensity, d.light_direction, d.render_aa = 0.2, (0.4, 0.3, 0.8
 sc.view_settings.view_transform = "Standard"
 sc.view_settings.exposure = 0.9
 sc.render.resolution_x, sc.render.resolution_y = 1600, 1350
+sc.render.resolution_percentage = 200
 sc.render.filepath = sys.argv[sys.argv.index("--") + 1]
 bpy.ops.render.render(write_still=True)

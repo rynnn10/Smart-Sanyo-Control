@@ -1,5 +1,10 @@
 # Catatan Perubahan
 
+## 3.29.0 (2027-01-02)
+- Tambah: panduan bongkar dan pasang ulang lengkap, dengan gambar pin D1 Mini, pad BMS, dan arah dioda
+- Tambah: cubit dua jari untuk memperbesar gambar di titik mana pun, ketuk dua kali untuk perbesar cepat
+- Ubah: gambar wiring dan 3D agak buram saat diperbesar => dua kali lebih tajam
+- Ubah: tema awal Ocean => Shonen (dialihkan sekali, bisa diganti lagi di Pengaturan)
 ## 3.28.1 (2027-01-02)
 - Tambah: gambar tampak depan box (saklar daya, LCD, tombol ON dan OFF)
 - Ubah: model dan video 3D kurang mirip => disesuaikan dengan foto alat (posisi D1 Mini, papan sensor, step-down, colokan 12V, dioda, charger)

@@ -2,6 +2,16 @@
 const RIWAYAT = {
  "app": [
   {
+   "versi": "3.29.0",
+   "tanggal": "2027-01-02",
+   "catatan": [
+    "Tambah: panduan bongkar dan pasang ulang lengkap, dengan gambar pin D1 Mini, pad BMS, dan arah dioda",
+    "Tambah: cubit dua jari untuk memperbesar gambar di titik mana pun, ketuk dua kali untuk perbesar cepat",
+    "Ubah: gambar wiring dan 3D agak buram saat diperbesar => dua kali lebih tajam",
+    "Ubah: tema awal Ocean => Shonen (dialihkan sekali, bisa diganti lagi di Pengaturan)"
+   ]
+  },
+  {
    "versi": "3.28.1",
    "tanggal": "2027-01-02",
    "catatan": [
