@@ -2,6 +2,14 @@
 const RIWAYAT = {
  "app": [
   {
+   "versi": "3.24.0",
+   "tanggal": "2027-01-02",
+   "catatan": [
+    "Ubah: saklar notifikasi dan suara tercampur di Pengaturan => popup sendiri, dikelompokkan Azan, Air, Pompa & alat",
+    "Ubah: popup selalu biru gelap => mengikuti warna, garis, dan huruf tema, termasuk dialog Keluar"
+   ]
+  },
+  {
    "versi": "3.23.0",
    "tanggal": "2027-01-02",
    "catatan": [

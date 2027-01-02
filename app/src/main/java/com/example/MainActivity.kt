@@ -86,6 +86,21 @@ class MainActivity : ComponentActivity() {
                 BackHandler(enabled = !showExitDialog) { showExitDialog = true }
 
                 if (showExitDialog) {
+                    // Warna dialog mengikuti tema yang dipilih di aplikasi: latar, aksen, teks
+                    val warna = when (getSharedPreferences(SanyoService.PREF_PRAYER, MODE_PRIVATE).getString("theme", "ocean")) {
+                        "sunset" -> Triple(0xFF2A1A14, 0xFFF97316, 0xFFFFFFFF)
+                        "forest" -> Triple(0xFF10261D, 0xFF10B981, 0xFFFFFFFF)
+                        "purple" -> Triple(0xFF22163A, 0xFFA855F7, 0xFFFFFFFF)
+                        "ninja" -> Triple(0xFF2A1D16, 0xFFFF8A1F, 0xFFFFFFFF)
+                        "light" -> Triple(0xFFFFFFFF, 0xFF0369A1, 0xFF0F172A)
+                        "shonen" -> Triple(0xFFFFF7E8, 0xFFB83700, 0xFF141414)
+                        "retro" -> Triple(0xFFFFFBE6, 0xFF2563EB, 0xFF1A1A1A)
+                        "desa" -> Triple(0xFFFCF9F2, 0xFF3E6B4F, 0xFF2E3028)
+                        else -> Triple(0xFF111A2E, 0xFF00F2FE, 0xFFFFFFFF)
+                    }
+                    val latar = androidx.compose.ui.graphics.Color(warna.first)
+                    val aksen = androidx.compose.ui.graphics.Color(warna.second)
+                    val teks = androidx.compose.ui.graphics.Color(warna.third)
                     AlertDialog(
                         onDismissRequest = { showExitDialog = false },
                         icon = {
@@ -108,16 +123,16 @@ class MainActivity : ComponentActivity() {
                                 modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp),
                                 horizontalArrangement = androidx.compose.foundation.layout.Arrangement.Center
                             ) {
-                                androidx.compose.material3.OutlinedButton(onClick = { showExitDialog = false }) { Text("Batal", color = androidx.compose.ui.graphics.Color.White) }
+                                androidx.compose.material3.OutlinedButton(onClick = { showExitDialog = false }) { Text("Batal", color = teks) }
                                 androidx.compose.foundation.layout.Spacer(Modifier.size(12.dp))
                                 androidx.compose.material3.Button(onClick = { showExitDialog = false; this@MainActivity.finish() },
-                                    colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color(0xFF00F2FE), contentColor = androidx.compose.ui.graphics.Color(0xFF04121F))) { Text("Keluar") }
+                                    colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = aksen, contentColor = latar)) { Text("Keluar") }
                             }
                         },
                         shape = androidx.compose.foundation.shape.RoundedCornerShape(24.dp),
-                        containerColor = androidx.compose.ui.graphics.Color(0xFF111A2E),
-                        titleContentColor = androidx.compose.ui.graphics.Color.White,
-                        textContentColor = androidx.compose.ui.graphics.Color(0xFF94A3B8)
+                        containerColor = latar,
+                        titleContentColor = teks,
+                        textContentColor = teks.copy(alpha = 0.7f)
                     )
                 }
 
@@ -344,6 +359,11 @@ class MainActivity : ComponentActivity() {
                 .getBoolean(SanyoService.KEY_BUZZER_ENABLED, true)
 
         // Kamis 02/07/2026 15:40 - v3.8.0: toggle on/off notifikasi (dibaca SanyoService.notify)
+        @JavascriptInterface
+        fun setTheme(theme: String) {
+            getSharedPreferences(SanyoService.PREF_PRAYER, MODE_PRIVATE).edit().putString("theme", theme).apply()
+        }
+
         @JavascriptInterface
         fun isNotifTypeOn(type: String): Boolean =
             getSharedPreferences(SanyoService.PREF_PRAYER, MODE_PRIVATE).getBoolean("notif_$type", true)

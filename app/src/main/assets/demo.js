@@ -125,6 +125,7 @@ const demoEsp = (() => {
         isAzanEnabled: () => setting.azan, setAzanEnabled(v) { setting.azan = v; },
         isNotifEnabled: () => setting.notif, setNotifEnabled(v) { setting.notif = v; },
         isNotifTypeOn: k => setting[k] !== false, setNotifType(k, v) { setting[k] = v; },
+        setTheme() {},
         isBuzzerEnabled: () => setting.buzzer, setBuzzerEnabled(v) { setting.buzzer = v; },
         shareApp() { showNotification('Mode uji coba: APK tidak dibagikan', 'fa-flask'); }
     };

@@ -1,5 +1,8 @@
 # Catatan Perubahan
 
+## 3.24.0 (2027-01-02)
+- Ubah: saklar notifikasi dan suara tercampur di Pengaturan => popup sendiri, dikelompokkan Azan, Air, Pompa & alat
+- Ubah: popup selalu biru gelap => mengikuti warna, garis, dan huruf tema, termasuk dialog Keluar
 ## 3.23.0 (2027-01-02)
 - Ubah: di tema kartun, info dari atas berupa kartu berikon => balon ucapan yang disampaikan ninja
 ## 3.22.0 (2027-01-02)
