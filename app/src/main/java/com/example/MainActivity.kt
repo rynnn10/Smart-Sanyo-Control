@@ -83,7 +83,12 @@ class MainActivity : ComponentActivity() {
             MyApplicationTheme {
                 var showExitDialog by remember { mutableStateOf(false) }
 
-                BackHandler(enabled = !showExitDialog) { showExitDialog = true }
+                // Kembali menutup layar penuh dulu; kalau tidak ada, baru tanya keluar
+                BackHandler(enabled = !showExitDialog) {
+                    webViewRef?.evaluateJavascript("!!(window.tutupLayarPenuh && tutupLayarPenuh())") {
+                        if (it != "true") showExitDialog = true
+                    } ?: run { showExitDialog = true }
+                }
 
                 if (showExitDialog) {
                     // Warna dialog mengikuti tema yang dipilih di aplikasi: latar, aksen, teks
@@ -243,6 +248,19 @@ class MainActivity : ComponentActivity() {
 
         @JavascriptInterface
         fun send(pumpOn: Boolean) { mqttBridge?.sendCommand(pumpOn) }
+
+        // Gambar/video panduan layar penuh: mendatar dan tanpa bilah sistem, dikembalikan saat ditutup
+        @JavascriptInterface
+        fun setLayarPenuh(on: Boolean) {
+            mainHandler.post {
+                requestedOrientation = if (on) android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+                    else android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+                val bilah = androidx.core.view.WindowCompat.getInsetsController(window, window.decorView)
+                bilah.systemBarsBehavior = androidx.core.view.WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+                val jenis = androidx.core.view.WindowInsetsCompat.Type.systemBars()
+                if (on) bilah.hide(jenis) else bilah.show(jenis)
+            }
+        }
 
         // Jumat 10/07/2026 - v3.13.0: tombol "Update Firmware OTA" di Pengaturan
         @JavascriptInterface

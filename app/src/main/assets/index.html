@@ -1354,7 +1354,7 @@
                 </button>
                 <div class="dev-note" id="fwInfo" style="margin-top:8px;"></div>
             </div>
-        <div class="footer">Dibuat oleh Riyan &copy; 2026 · Versi <span id="appVersion">3.27.1</span><br><span
+        <div class="footer">Dibuat oleh Riyan &copy; 2026 · Versi <span id="appVersion">3.28.0</span><br><span
                 style="font-size: 0.65rem; opacity: 0.6; display: block; margin-top: 4px;"><i
                     class="fa-regular fa-calendar-check"></i> Update: <span id="buildTimestamp">memuat...</span></span>
         </div>
@@ -1466,6 +1466,13 @@
         </div>
     </div>
 
+    <!-- Layar penuh untuk gambar dan video panduan -->
+    <div id="layarPenuh" style="display:none; position:fixed; inset:0; z-index:100000; background:#000; overflow:auto;">
+        <div id="isiLayarPenuh" style="width:100%; height:100%;"></div>
+        <button type="button" aria-label="Tutup layar penuh" onclick="tutupLayarPenuh()"
+            style="position:fixed; top:12px; right:12px; width:44px; height:44px; border-radius:50%; border:0; background:rgba(255,255,255,0.85); color:#000; font-size:1.2rem;"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+
     <!-- Wiring Modal -->
     <div class="code-modal" id="wiringModal">
         <div class="code-container" style="max-width: 480px;">
@@ -1496,11 +1503,14 @@
                 </ul>
 
                 <p style="color: var(--accent-cyan); font-weight: 700; font-size: 0.9rem; margin-bottom: 10px;"><i class="fa-solid fa-diagram-project"></i> Wiring Modul (WeMos D1 Mini)</p>
-                <p class="control-desc" style="margin-bottom:8px;">Daya UPS, kontrol, dan 220V. Garis putus masih dugaan. Ketuk gambar untuk memperbesar atau mengecilkan.</p>
+                <p class="control-desc" style="margin-bottom:8px;">Daya UPS, kontrol, dan 220V. Garis putus masih dugaan. Ketuk gambar untuk layar penuh.</p>
                 <p class="control-desc" style="margin-bottom:6px;">Model 3D (jalur kabel perkiraan):</p>
-                <div style="overflow-x:auto; margin-bottom:14px;"><img src="wiring3d.png" alt="Model 3D alat Smart Sanyo" onclick="this.style.minWidth = this.style.minWidth ? '' : '900px'" style="width:100%; border-radius:12px; display:block;"></div>
+                <div style="overflow-x:auto; margin-bottom:14px;"><img src="wiring3d.png" alt="Model 3D alat Smart Sanyo" onclick="bukaLayarPenuh(this)" style="width:100%; border-radius:12px; display:block;"></div>
+                <p class="control-desc" style="margin-bottom:6px;">Video putar model 3D:</p>
+                <video id="videoAlat" src="alat3d.mp4" poster="wiring3d.png" preload="none" controls loop muted playsinline controlslist="nofullscreen nodownload" style="width:100%; border-radius:12px; display:block;"></video>
+                <button type="button" class="btn btn-soft" style="margin:8px 0 14px;" onclick="bukaLayarPenuh(document.getElementById('videoAlat'))"><i class="fa-solid fa-expand"></i> Video layar penuh</button>
                 <p class="control-desc" style="margin-bottom:6px;">Diagram sambungan:</p>
-                <div style="overflow-x:auto; margin-bottom:14px;"><img src="wiring.png" alt="Diagram wiring Smart Sanyo" onclick="this.style.minWidth = this.style.minWidth ? '' : '900px'" style="width:100%; border-radius:12px; display:block;"></div>
+                <div style="overflow-x:auto; margin-bottom:14px;"><img src="wiring.png" alt="Diagram wiring Smart Sanyo" onclick="bukaLayarPenuh(this)" style="width:100%; border-radius:12px; display:block;"></div>
                 <table style="width: 100%; border-collapse: collapse; font-size: 0.85rem; margin-bottom: 18px;">
                     <thead>
                         <tr style="background: rgba(0, 242, 254, 0.1);">
@@ -3037,11 +3047,35 @@
         }
 
         // Wiring & Settings
+        // Layar penuh: salinan gambar/video, HP diputar ke mendatar selama terbuka. Gambar diketuk = perbesar.
+        function bukaLayarPenuh(asal) {
+            const salin = asal.cloneNode(true);
+            salin.removeAttribute('id');
+            salin.style.cssText = 'width:100%; height:100%; object-fit:contain; display:block;';
+            salin.onclick = salin.tagName === 'IMG' ? () => {
+                const besar = salin.style.width === '250%';
+                salin.style.width = besar ? '100%' : '250%';
+                salin.style.height = besar ? '100%' : 'auto';
+            } : null;
+            if (asal.pause) asal.pause();
+            document.getElementById('isiLayarPenuh').replaceChildren(salin);
+            document.getElementById('layarPenuh').style.display = 'block';
+            try { native.setLayarPenuh(true); } catch (e) { /* di browser */ }
+            if (salin.play) salin.play().catch(() => {});
+        }
+        function tutupLayarPenuh() {
+            const layar = document.getElementById('layarPenuh');
+            if (layar.style.display === 'none') return false;
+            layar.style.display = 'none';
+            document.getElementById('isiLayarPenuh').replaceChildren();
+            try { native.setLayarPenuh(false); } catch (e) { /* di browser */ }
+            return true;
+        }
         const wiringModal = document.getElementById('wiringModal');
         const wiringGuideBtn = document.getElementById('wiringGuideBtn');
         const closeWiringBtn = document.getElementById('closeWiringBtn');
         wiringGuideBtn.addEventListener('click', () => { settingsModal.classList.remove('show'); wiringModal.classList.add('show'); });
-        closeWiringBtn.addEventListener('click', () => wiringModal.classList.remove('show'));
+        closeWiringBtn.addEventListener('click', () => { document.getElementById('videoAlat').pause(); wiringModal.classList.remove('show'); });
         document.getElementById('shareAppBtn').addEventListener('click', () => {
             settingsModal.classList.remove('show');
             showNotification('Menyiapkan file APK...', 'fa-share-nodes');

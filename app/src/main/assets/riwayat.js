@@ -2,6 +2,14 @@
 const RIWAYAT = {
  "app": [
   {
+   "versi": "3.28.0",
+   "tanggal": "2027-01-02",
+   "catatan": [
+    "Tambah: video putar model 3D di Info & Panduan",
+    "Ubah: ketuk gambar hanya memperbesar di dalam popup => layar penuh mendatar, ketuk lagi untuk memperbesar, tombol X atau Kembali untuk menutup"
+   ]
+  },
+  {
    "versi": "3.27.1",
    "tanggal": "2027-01-02",
    "catatan": [

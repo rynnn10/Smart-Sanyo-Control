@@ -1,5 +1,8 @@
 # Catatan Perubahan
 
+## 3.28.0 (2027-01-02)
+- Tambah: video putar model 3D di Info & Panduan
+- Ubah: ketuk gambar hanya memperbesar di dalam popup => layar penuh mendatar, ketuk lagi untuk memperbesar, tombol X atau Kembali untuk menutup
 ## 3.27.1 (2027-01-02)
 - Ubah: gambar wiring terpotong, harus digeser => utuh selebar layar, ketuk untuk memperbesar
 ## 3.27.0 (2027-01-02)
