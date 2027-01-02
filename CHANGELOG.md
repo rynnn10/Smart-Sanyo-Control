@@ -1,5 +1,7 @@
 # Catatan Perubahan
 
+## 3.29.2 (2027-01-02)
+- Ubah: internet HP sempat putus atau belum siap membuat aplikasi terus "Terputus" => menyambung ulang sendiri tiap 5 detik sampai berhasil (aplikasi dan layanan latar)
 ## 3.29.1 (2027-01-02)
 - Ubah: sudut pandang model 3D => sama dengan foto alat dari atas (tutup di kanan, kipas di bawah)
 - Ubah: papan sensor di model membujur => melintang, ditambah adaptor 12V

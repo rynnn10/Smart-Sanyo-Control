@@ -2,6 +2,13 @@
 const RIWAYAT = {
  "app": [
   {
+   "versi": "3.29.2",
+   "tanggal": "2027-01-02",
+   "catatan": [
+    "Ubah: internet HP sempat putus atau belum siap membuat aplikasi terus \"Terputus\" => menyambung ulang sendiri tiap 5 detik sampai berhasil (aplikasi dan layanan latar)"
+   ]
+  },
+  {
    "versi": "3.29.1",
    "tanggal": "2027-01-02",
    "catatan": [

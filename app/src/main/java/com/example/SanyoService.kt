@@ -169,6 +169,7 @@ class SanyoService : Service() {
     }
 
     override fun onDestroy() {
+        berhenti = true
         handler.removeCallbacks(prayerRunnable)
         try { mqttClient?.disconnect(); mqttClient?.close() } catch (_: Exception) {}
         try { adzanPlayer?.release() } catch (_: Exception) {}
@@ -181,9 +182,8 @@ class SanyoService : Service() {
 
     private val mqttCallback = object : MqttCallback {
         override fun connectionLost(c: Throwable?) {
-            Log.w(TAG, "MQTT lost, retry in 10s")
-            Thread.sleep(10_000)
-            connectMqtt()
+            Log.w(TAG, "MQTT lost, reconnecting")
+            if (!berhenti) connectMqtt()
         }
         override fun messageArrived(t: String?, m: MqttMessage?) {
             onStatus(m?.toString() ?: return)
@@ -191,22 +191,29 @@ class SanyoService : Service() {
         override fun deliveryComplete(t: IMqttDeliveryToken?) {}
     }
 
+    @Volatile private var berhenti = false
+
+    // Diulang sampai tersambung: tanpa ini satu kegagalan mematikan azan-sinkron dan notifikasi air
     private fun connectMqtt() {
         Thread {
-            try {
+            ulangSampaiBerhasil({ !berhenti }) {
                 val id = "SanyoSvc_" + (100000..999999).random()
                 val opts = MqttConnectOptions().apply {
                     isCleanSession = true; connectionTimeout = 10; keepAliveInterval = 30
                 }
-                mqttClient = MqttClient(BROKER, id, MemoryPersistence()).also {
-                    it.setCallback(mqttCallback)
-                    it.connect(opts)
-                    it.subscribe(TOPIC_STATUS, 0)
-                    lastStatusAt = System.currentTimeMillis() // hitung 10 menit dari sambungan ini
-                    Log.d(TAG, "MQTT connected")
+                val baru = MqttClient(BROKER, id, MemoryPersistence())
+                try {
+                    baru.setCallback(mqttCallback)
+                    baru.connect(opts)
+                    baru.subscribe(TOPIC_STATUS, 0)
+                } catch (e: Exception) {
+                    Log.e(TAG, "MQTT connect error: ${e.message}")
+                    try { baru.close() } catch (_: Exception) {}
+                    throw e
                 }
-            } catch (e: Exception) {
-                Log.e(TAG, "MQTT connect error: ${e.message}")
+                mqttClient = baru
+                lastStatusAt = System.currentTimeMillis() // hitung 10 menit dari sambungan ini
+                Log.d(TAG, "MQTT connected")
             }
         }.start()
     }

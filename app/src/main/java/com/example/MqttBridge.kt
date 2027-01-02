@@ -22,42 +22,44 @@ class MqttBridge(private val onMessageCallback: (String) -> Unit) {
     private var client: MqttClient? = null
     private val clientId = "AndroidApp_" + (100000..999999).random()
 
+    @Volatile private var berhenti = false
+
+    // Gagal sekali (internet HP belum siap) dulu membuat aplikasi "Terputus" selamanya: sekarang diulang
     fun connect() {
+        berhenti = false
+        Thread { ulangSampaiBerhasil({ !berhenti }) { sambung() } }.start()
+    }
+
+    private fun sambung() {
+        val options = MqttConnectOptions().apply {
+            isCleanSession = true
+            connectionTimeout = 10
+            keepAliveInterval = 20
+        }
+        val baru = MqttClient(BROKER, clientId, MemoryPersistence())
         try {
-            val options = MqttConnectOptions().apply {
-                isCleanSession = true
-                connectionTimeout = 10
-                keepAliveInterval = 20
-                userName = ""
-                password = "".toCharArray()
-            }
+            baru.setCallback(object : MqttCallback {
+                override fun connectionLost(cause: Throwable?) {
+                    Log.w(TAG, "MQTT connection lost: ${cause?.message}")
+                    if (!berhenti) connect()
+                }
 
-            client = MqttClient(BROKER, clientId, MemoryPersistence()).apply {
-                setCallback(object : MqttCallback {
-                    override fun connectionLost(cause: Throwable?) {
-                        Log.w(TAG, "MQTT connection lost: ${cause?.message}")
-                        // Auto reconnect setelah 5 detik
-                        Thread.sleep(5000)
-                        connect()
-                    }
+                override fun messageArrived(topic: String?, message: MqttMessage?) {
+                    val payload = message?.toString() ?: return
+                    onMessageCallback(payload)
+                }
 
-                    override fun messageArrived(topic: String?, message: MqttMessage?) {
-                        val payload = message?.toString() ?: return
-                        Log.d(TAG, "MQTT received [$topic]: $payload")
-                        onMessageCallback(payload)
-                    }
-
-                    override fun deliveryComplete(token: IMqttDeliveryToken?) {
-                        // Not needed
-                    }
-                })
-                connect(options)
-                subscribe(TOPIC_STATUS, 0)
-                Log.d(TAG, "MQTT connected to $BROKER")
-            }
+                override fun deliveryComplete(token: IMqttDeliveryToken?) {}
+            })
+            baru.connect(options)
+            baru.subscribe(TOPIC_STATUS, 0)
         } catch (e: Exception) {
             Log.e(TAG, "MQTT connect error: ${e.message}")
+            try { baru.close() } catch (_: Exception) {}
+            throw e
         }
+        client = baru
+        if (berhenti) disconnect() // diputus saat masih menyambung
     }
 
     fun sendCommand(pumpOn: Boolean) {
@@ -161,6 +163,7 @@ class MqttBridge(private val onMessageCallback: (String) -> Unit) {
     }
 
     fun disconnect() {
+        berhenti = true
         try {
             client?.disconnect()
             client?.close()
