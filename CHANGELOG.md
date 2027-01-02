@@ -1,5 +1,7 @@
 # Catatan Perubahan
 
+## 3.23.0 (2027-01-02)
+- Ubah: di tema kartun, info dari atas berupa kartu berikon => balon ucapan yang disampaikan ninja
 ## 3.22.0 (2027-01-02)
 - Hapus: label "Berikutnya" di daftar jadwal salat
 - Ubah: tombol volume mematikan azan harus diaktifkan di Aksesibilitas => otomatis, aplikasi dibuka atau di latar belakang

@@ -2,6 +2,13 @@
 const RIWAYAT = {
  "app": [
   {
+   "versi": "3.23.0",
+   "tanggal": "2027-01-02",
+   "catatan": [
+    "Ubah: di tema kartun, info dari atas berupa kartu berikon => balon ucapan yang disampaikan ninja"
+   ]
+  },
+  {
    "versi": "3.22.0",
    "tanggal": "2027-01-02",
    "catatan": [

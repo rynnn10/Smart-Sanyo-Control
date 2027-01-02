@@ -1074,6 +1074,19 @@
         .notif-jenis summary { cursor:pointer; font-size:0.78rem; font-weight:700; color:var(--accent-cyan); padding:12px 0 2px; }
         .notif-jenis .control-row { margin-top:10px; padding-left:6px; }
 
+        /* ─── v3.23.0: di tema kartun, ninja yang menyampaikan pesan (balon ucapan) ─── */
+        body:is([data-theme="ninja"],[data-style]) .toast-container { background:none !important; border:none; box-shadow:none; padding:0; overflow:visible; align-items:flex-start; gap:14px; }
+        body:is([data-theme="ninja"],[data-style]) .toast-container::after { content:none; }
+        body:is([data-theme="ninja"],[data-style]) .toast-container i { width:58px; height:58px; border-radius:50%; background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='30' r='22' fill='%23111'/%3E%3Crect x='14' y='22' width='36' height='14' rx='7' fill='%23ffd9b8'/%3E%3Ccircle cx='25' cy='29' r='3' fill='%23111'/%3E%3Ccircle cx='39' cy='29' r='3' fill='%23111'/%3E%3Cpath d='M12 46q20 10 40 0l4 8q-24 12-48 0zM50 48l12 4-6 8z' fill='%23ff8a1f'/%3E%3C/svg%3E") center/80% no-repeat, #fff; border:3px solid var(--nada); }
+        body:is([data-theme="ninja"],[data-style]) .toast-container i::before { content:none; }
+        body:is([data-theme="ninja"],[data-style]) .toast-container.show i { animation:ninjaLompat .5s ease; }
+        body:is([data-theme="ninja"],[data-style]) .toast-container #toastMsg { position:relative; flex:1; padding:10px 14px; border-radius:18px; background:#fff; color:#141414; border:3px solid #141414; box-shadow:4px 4px 0 #141414; }
+        body:is([data-theme="ninja"],[data-style]) .toast-container #toastMsg::before { content:""; position:absolute; left:-10px; top:18px; width:14px; height:14px; background:#fff; border-left:3px solid #141414; border-bottom:3px solid #141414; transform:rotate(45deg); }
+        body:is([data-theme="ninja"],[data-style]) .toast-container b { color:#b83700; }
+        body:is([data-theme="ninja"],[data-style]) .toast-container.bahaya b { color:#b91c1c; }
+        body:is([data-theme="ninja"],[data-style]) .toast-container.sukses b { color:#047857; }
+        @keyframes ninjaLompat { 0% { transform:translateY(-24px) rotate(-25deg); } 60% { transform:translateY(5px) rotate(8deg); } 100% { transform:none; } }
+
         /* ─── v3.22.0: riwayat ─── */
         .rentang { display:flex; gap:8px; margin-bottom:8px; }
         .rentang button { flex:1; }
@@ -1353,7 +1366,7 @@
                 </button>
                 <div class="dev-note" id="fwInfo" style="margin-top:8px;"></div>
             </div>
-        <div class="footer">Dibuat oleh Riyan &copy; 2026 · Versi <span id="appVersion">3.22.0</span><br><span
+        <div class="footer">Dibuat oleh Riyan &copy; 2026 · Versi <span id="appVersion">3.23.0</span><br><span
                 style="font-size: 0.65rem; opacity: 0.6; display: block; margin-top: 4px;"><i
                     class="fa-regular fa-calendar-check"></i> Update: <span id="buildTimestamp">memuat...</span></span>
         </div>
