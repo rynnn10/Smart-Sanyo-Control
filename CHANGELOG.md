@@ -1,5 +1,7 @@
 # Catatan Perubahan
 
+## 3.27.1 (2027-01-02)
+- Ubah: gambar wiring terpotong, harus digeser => utuh selebar layar, ketuk untuk memperbesar
 ## 3.27.0 (2027-01-02)
 - Tambah: model 3D alat di Info & Panduan, tata letak mengikuti alat asli
 ## 3.26.0 (2027-01-02)

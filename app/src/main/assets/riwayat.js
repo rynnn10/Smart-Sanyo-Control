@@ -2,6 +2,13 @@
 const RIWAYAT = {
  "app": [
   {
+   "versi": "3.27.1",
+   "tanggal": "2027-01-02",
+   "catatan": [
+    "Ubah: gambar wiring terpotong, harus digeser => utuh selebar layar, ketuk untuk memperbesar"
+   ]
+  },
+  {
    "versi": "3.27.0",
    "tanggal": "2027-01-02",
    "catatan": [
