@@ -1,5 +1,7 @@
 # Catatan Perubahan
 
+## 3.27.0 (2027-01-02)
+- Tambah: model 3D alat di Info & Panduan, tata letak mengikuti alat asli
 ## 3.26.0 (2027-01-02)
 - Ubah: gambar wiring hanya bagian kontrol dengan adaptor 5V => sesuai alat: adaptor 12V, charger 2S, BMS, baterai 2S2P, dua step-down, kontrol, dan 220V
 ## 3.25.0 (2027-01-02)

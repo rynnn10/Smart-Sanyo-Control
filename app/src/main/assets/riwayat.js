@@ -2,6 +2,13 @@
 const RIWAYAT = {
  "app": [
   {
+   "versi": "3.27.0",
+   "tanggal": "2027-01-02",
+   "catatan": [
+    "Tambah: model 3D alat di Info & Panduan, tata letak mengikuti alat asli"
+   ]
+  },
+  {
    "versi": "3.26.0",
    "tanggal": "2027-01-02",
    "catatan": [
