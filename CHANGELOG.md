@@ -1,5 +1,10 @@
 # Catatan Perubahan
 
+## 3.33.0 (2027-01-03)
+- Tambah: ketuk "Listrik" di Beranda untuk melihat nilai pin A0 dan cara kerja deteksi listrik (butuh firmware alat 2.24.0)
+- Ubah: kartu jadwal tetap bertulis Offline setelah alat tersambung => ikut diperbarui
+- Ubah: layar kosong di jadwal salat, grafik pompa, dan notifikasi tampak janggal => ada keterangan, tombol yang tak perlu disembunyikan
+- Ubah: judul kecil berhuruf komik sulit dibaca => huruf biasa; kotak geser jadwal tidak terpotong
 ## 3.32.0 (2027-01-02)
 - Tambah: notifikasi sensor bermasalah dan listrik padam, bisa dimatikan di Atur Notifikasi (butuh firmware alat 2.23.0)
 - Tambah: baris kesehatan alat di Beranda (WiFi, sensor, versi alat, listrik)

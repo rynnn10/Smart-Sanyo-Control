@@ -228,6 +228,7 @@ class MainActivity : ComponentActivity() {
                         // v3.12.0: status sensor jarak realtime — 0/5 echo (kabel putus) beda dari blind zone
                         "if(d.sensorOk!==undefined) sensorOk=d.sensorOk;" +
                         "if(d.listrik!==undefined) espListrik=d.listrik;" +
+                        "if(d.a0!==undefined) espA0=d.a0;" +
                         "if(d.jarak!==undefined){espJarak=d.jarak;espMentah=d.jarakMentah;espGema=d.gema;}" +
                         "if(d.ssid!==undefined) espSSIDValue=d.ssid;" +
                         "if(d.rssi!==undefined){espRssiValue=d.rssi;espQualValue=rssiToQuality(d.rssi);}" +

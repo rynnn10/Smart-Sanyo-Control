@@ -980,7 +980,7 @@
         body[data-theme="ninja"], body[data-style="shonen"] { --font-judul:'Bangers'; }
         body[data-style="retro"] { --font-judul:'Fredoka'; }
         body[data-style="desa"] { --font-judul:'Fraunces'; }
-        body:is([data-theme="ninja"],[data-style]) :is(.header h1,.scheduler-title,.control-title,.section-label,.btn,.theme-btn,.bottom-nav button,.code-header h3,.prayer-hero b,.prayer-hero .ph-time,.prayer-name,.toast-container b) {
+        body:is([data-theme="ninja"],[data-style]) :is(.header h1,.scheduler-title,.control-title,.btn,.theme-btn,.bottom-nav button,.code-header h3,.prayer-hero b,.prayer-hero .ph-time,.prayer-name,.toast-container b) {
             font-family:var(--font-judul), 'Plus Jakarta Sans', sans-serif !important; letter-spacing:.4px; }
 
         /* ─── v3.22.0: tema terpilih selalu terlihat ─── */
@@ -1133,7 +1133,7 @@
                 <span id="sWifi"><i></i><b>WiFi</b></span>
                 <span id="sSensor"><i></i><b>Sensor</b></span>
                 <span id="sFw"><i></i><b>Firmware</b></span>
-                <span id="sListrik" style="display:none;"><i></i><b>Listrik</b></span>
+                <span id="sListrik" role="button" tabindex="0" style="cursor:pointer;text-decoration:underline dotted;"><i></i><b>Listrik ?</b></span>
             </div>
             <div id="realtimeClock">
                 <span id="clockTime">00:00:00</span>&nbsp;|&nbsp;<span id="clockDate">Selasa, 1 Juli 2026</span>
@@ -1226,8 +1226,8 @@
             <!-- Jumat 10/07/2026 - v3.12.0: kolom ini sekarang selalu terisi offset TERSIMPAN
                  (bukan kolom delta kosong) — ubah angkanya lalu Simpan utk atur ke nilai baru. -->
             <div style="display:flex;align-items:center;gap:8px;margin:0 0 4px;flex-wrap:wrap;">
-                <input type="number" id="prayerShiftInput" placeholder="± menit" title="Offset total menit (positif = lebih lambat, negatif = lebih cepat)"
-                    style="width:80px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);color:white;font-size:0.85rem;outline:none;">
+                <input type="number" id="prayerShiftInput" placeholder="± mnt" title="Offset total menit (positif = lebih lambat, negatif = lebih cepat)"
+                    style="width:104px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);color:white;font-size:0.85rem;outline:none;">
                 <button id="applyPrayerShiftBtn" type="button" class="btn-sm btn-purple"><i class="fa-solid fa-clock-rotate-left"></i> Geser Jadwal</button>
             </div>
             <!-- v3.10.0: offset yang tersimpan & otomatis diterapkan lagi tiap "Auto Lokasi" -->
@@ -1302,7 +1302,7 @@
                 </button>
                 <div class="dev-note" id="fwInfo" style="margin-top:8px;"></div>
             </div>
-        <div class="footer">Dibuat oleh Riyan &copy; 2026 · Versi <span id="appVersion">3.32.0</span><br><span
+        <div class="footer">Dibuat oleh Riyan &copy; 2026 · Versi <span id="appVersion">3.33.0</span><br><span
                 style="font-size: 0.65rem; opacity: 0.6; display: block; margin-top: 4px;"><i
                     class="fa-regular fa-calendar-check"></i> Update: <span id="buildTimestamp">memuat...</span></span>
         </div>
@@ -1360,7 +1360,7 @@
             </div>
             <!-- Bilah aksi terpisah: tombol "Hapus (N)" muncul di sini, tak lagi mengganggu header -->
             <!-- Kamis 02/07/2026 16:20 - v3.9.0: checkbox "pilih semua" di kiri bilah aksi -->
-            <div style="display:flex;gap:8px;align-items:center;justify-content:space-between;padding:8px 16px;border-bottom:1px solid rgba(255,255,255,0.08);">
+            <div id="notifBar" style="display:flex;gap:8px;align-items:center;justify-content:space-between;padding:8px 16px;border-bottom:1px solid rgba(255,255,255,0.08);">
                 <label style="display:flex;align-items:center;gap:6px;font-size:0.78rem;color:var(--text-secondary);cursor:pointer;">
                     <input type="checkbox" id="notifSelectAll" style="width:16px;height:16px;accent-color:var(--danger-color);cursor:pointer;"> Pilih Semua
                 </label>
@@ -1442,6 +1442,24 @@
                     <text x="-122" y="18" font-size="9" fill="#5fbf8f">sudut 50°</text>
                 </svg>
                 <div id="sensorTeks" class="dev-note" style="font-size:0.85rem; line-height:1.8; margin-top:10px;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cara kerja deteksi listrik, dengan angka asli dari pin A0 -->
+    <div class="code-modal" id="listrikModal">
+        <div class="code-container" style="max-width: 420px;">
+            <div class="code-header">
+                <h3><i class="fa-solid fa-bolt" style="color: var(--accent-cyan);"></i> Deteksi Listrik</h3>
+                <button class="close-btn" id="closeListrikBtn"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div style="padding:16px; overflow-y:auto; max-height:72vh; font-size:.85rem; line-height:1.7;">
+                <div id="listrikAngka" style="text-align:center; margin-bottom:12px;"></div>
+                <p><b>Yang dibaca: adaptor, bukan isi baterai.</b></p>
+                <p>12V dari adaptor terlalu tinggi untuk pin A0, jadi diperkecil oleh pembagi tegangan:</p>
+                <p style="text-align:center;">+12V &rarr; 12k &rarr; <b>A0</b> &rarr; 1k + 220 &rarr; GND</p>
+                <p>Tegangan di A0 sekitar 1,1V. Alat membacanya sebagai angka 0 sampai 1023 (0 sampai 3,2V).</p>
+                <p>Di atas 300: listrik ada. Di bawah 150 selama 3 detik: listrik padam, dan notifikasi dikirim.</p>
             </div>
         </div>
     </div>
@@ -2078,6 +2096,7 @@
         let espMaxRun = null;
         let maxRunSynced = false;
         let espFw = null, espDryRun = null;
+        let espA0, onlineLalu = false;
         let espListrik = -1, riwayatJarak = []; // listrik: -1 belum dipasang; 6 jarak terakhir
         let espJarak, espMentah, espGema; // bacaan sensor dari alat (firmware 2.22.0)
         const isDemoMode = DEMO;
@@ -2296,12 +2315,14 @@
             if (isOnline && schedPending) sendScheduleToEsp();
             updateTimerUI();
             updateFwInfo();
+            if (isOnline !== onlineLalu) { onlineLalu = isOnline; renderSchedules(); }
             const sehat = (id, baik, teks) => { const e = document.getElementById(id); e.className = baik === null ? '' : baik ? 'ok' : 'buruk'; e.lastElementChild.textContent = teks; };
             sehat('sWifi', isOnline ? espRssiValue > -75 : false, !isOnline ? 'WiFi putus' : espRssiValue > -75 ? 'WiFi baik' : 'WiFi lemah');
             sehat('sSensor', isOnline ? sensorOk : null, !isOnline ? 'Sensor ?' : sensorOk ? 'Sensor baik' : 'Sensor mati');
             sehat('sFw', isOnline && espFw ? true : null, isOnline && espFw ? 'Alat ' + espFw : 'Alat ?');
-            document.getElementById('sListrik').style.display = isOnline && espListrik >= 0 ? '' : 'none';
-            sehat('sListrik', espListrik === 1, espListrik === 1 ? 'Listrik ada' : 'Listrik padam');
+            document.getElementById('sListrik').style.display = '';
+            sehat('sListrik', !isOnline || espListrik < 0 ? null : espListrik === 1, !isOnline || espListrik < 0 ? 'Listrik ?' : espListrik === 1 ? 'Listrik ada' : 'Listrik padam');
+            gambarListrik();
             const jr = isDemoMode ? Math.round(100 - currentWaterLevel * 0.75) : espJarak;
             if (isOnline && sensorOk && jr >= 0 && jr !== riwayatJarak[0]) riwayatJarak = [jr, ...riwayatJarak].slice(0, 6);
 
@@ -2713,6 +2734,17 @@
         document.getElementById('sensorBtn').addEventListener('click', () => { sensorModal.classList.add('show'); gambarSensor(); });
         document.getElementById('closeSensorBtn').addEventListener('click', () => sensorModal.classList.remove('show'));
         setInterval(gambarSensor, 1000);
+        const listrikModal = document.getElementById('listrikModal');
+        function gambarListrik() {
+            if (!listrikModal.classList.contains('show')) return;
+            const v = espA0 === undefined ? null : espA0 * 3.2 / 1023;
+            document.getElementById('listrikAngka').innerHTML = !isOnline ? 'Alat offline: belum ada bacaan.'
+                : v === null ? 'Perbarui firmware alat ke 2.24.0 untuk melihat angka A0.'
+                : `<div style="font-size:2rem;font-weight:800;">${espA0}</div>pin A0 &asymp; <b>${v.toFixed(2)} V</b>, adaptor &asymp; <b>${(v * 10.9).toFixed(1)} V</b><br>` +
+                  (espA0 > 300 ? 'Listrik ada' : espListrik === 0 ? 'Listrik padam' : 'A0 belum menerima tegangan: cek resistor dan kabelnya');
+        }
+        document.getElementById('sListrik').addEventListener('click', () => { listrikModal.classList.add('show'); gambarListrik(); });
+        document.getElementById('closeListrikBtn').addEventListener('click', () => listrikModal.classList.remove('show'));
         const wiringModal = document.getElementById('wiringModal');
         const wiringGuideBtn = document.getElementById('wiringGuideBtn');
         const closeWiringBtn = document.getElementById('closeWiringBtn');
@@ -2940,6 +2972,7 @@
             var notifs = loadNotifFromNative().slice().reverse(); // newest first
             var list = document.getElementById('notifList');
             if (!list) return;
+            document.getElementById('notifBar').style.display = notifs.length ? 'flex' : 'none';
             if (notifs.length === 0) {
                 list.innerHTML = '<div style="text-align:center;padding:40px 20px;color:var(--text-secondary);"><i class="fa-solid fa-bell-slash" style="font-size:2rem;opacity:0.4;display:block;margin-bottom:12px;"></i>Belum ada notifikasi</div>';
                 return;
@@ -3077,7 +3110,7 @@
             var el = document.getElementById('prayerHero');
             var now = new Date(), nowStr = now.toTimeString().slice(0, 5);
             var next = nextPrayerName(nowStr);
-            if (!next) { el.innerHTML = ''; return; }
+            if (!next) { el.innerHTML = '<div class="empty-note">Belum ada jadwal. Tekan Auto Lokasi atau isi jam di bawah.</div>'; return; }
             var menit = t => +t.slice(0, 2) * 60 + +t.slice(3);
             var ada = PRAYER_NAMES.filter(n => prayerTimes[n]);
             var prev = ada[(ada.indexOf(next) + ada.length - 1) % ada.length];
@@ -3258,7 +3291,7 @@
             document.getElementById('historyBody').innerHTML =
                 '<div class="stat-grid"><div><b>' + lama(total) + '</b><span>Pompa hari ini</span></div><div><b>' + hariIni.length + ' kali</b><span>Menyala hari ini</span></div></div>' +
                 '<div class="section-label">Ketinggian air</div><div class="rentang">' + rentang + '</div>' + chart +
-                '<div class="section-label">Menit pompa per hari</div><div class="minggu">' + batang + '</div>' +
+                '<div class="section-label">Menit pompa per hari</div>' + (minggu.some(x => x.ms) ? '<div class="minggu">' + batang + '</div>' : '<div class="empty-note">Pompa belum menyala 7 hari ini</div>') +
                 '<div class="section-label">Perkiraan biaya listrik bulan ini</div>' +
                 '<div class="stat-grid"><div><b>Rp ' + Math.round(kwh * tarif).toLocaleString('id-ID') + '</b><span>' + jamBulan.toFixed(1) + ' jam pompa</span></div><div><b>' + kwh.toFixed(2) + ' kWh</b><span>Pemakaian listrik</span></div></div>' +
                 '<div class="biaya-form"><label>Daya pompa (watt)<input type="number" min="1" data-biaya="pumpWatt" value="' + watt + '"></label><label>Tarif per kWh (Rp)<input type="number" min="1" data-biaya="tarifKwh" value="' + tarif + '"></label></div>' +

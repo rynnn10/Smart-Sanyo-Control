@@ -2,6 +2,16 @@
 const RIWAYAT = {
  "app": [
   {
+   "versi": "3.33.0",
+   "tanggal": "2027-01-03",
+   "catatan": [
+    "Tambah: ketuk \"Listrik\" di Beranda untuk melihat nilai pin A0 dan cara kerja deteksi listrik (butuh firmware alat 2.24.0)",
+    "Ubah: kartu jadwal tetap bertulis Offline setelah alat tersambung => ikut diperbarui",
+    "Ubah: layar kosong di jadwal salat, grafik pompa, dan notifikasi tampak janggal => ada keterangan, tombol yang tak perlu disembunyikan",
+    "Ubah: judul kecil berhuruf komik sulit dibaca => huruf biasa; kotak geser jadwal tidak terpotong"
+   ]
+  },
+  {
    "versi": "3.32.0",
    "tanggal": "2027-01-02",
    "catatan": [
@@ -339,6 +349,13 @@ const RIWAYAT = {
   }
  ],
  "alat": [
+  {
+   "versi": "2.24.0",
+   "tanggal": "2027-01-03",
+   "catatan": [
+    "Tambah: nilai mentah pin A0 ikut dikirim untuk cek rangkaian deteksi listrik"
+   ]
+  },
   {
    "versi": "2.23.0",
    "tanggal": "2027-01-02",

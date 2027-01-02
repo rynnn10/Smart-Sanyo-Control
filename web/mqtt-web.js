@@ -74,6 +74,7 @@
       if (d.timerLeft      !== undefined) espTimerLeft = d.timerLeft;
       if (d.maxRun         !== undefined) espMaxRun = d.maxRun;
       if (d.listrik !== undefined) espListrik = d.listrik;
+      if (d.a0 !== undefined) espA0 = d.a0;
       if (d.jarak !== undefined) { espJarak = d.jarak; espMentah = d.jarakMentah; espGema = d.gema; }
       if (d.fw             !== undefined) espFw = d.fw;
       if (d.dryRun         !== undefined) espDryRun = d.dryRun;
