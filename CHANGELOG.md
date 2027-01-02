@@ -1,5 +1,8 @@
 # Catatan Perubahan
 
+## 3.25.0 (2027-01-02)
+- Ubah: pompa dimatikan sempat tampil menyala lagi sebentar => tampilan tetap sesuai tombol sampai alat mengonfirmasi
+- Tambah: gambar wiring di Info & Panduan (sementara, belum dicek di rangkaian asli)
 ## 3.24.0 (2027-01-02)
 - Ubah: saklar notifikasi dan suara tercampur di Pengaturan => popup sendiri, dikelompokkan Azan, Air, Pompa & alat
 - Ubah: popup selalu biru gelap => mengikuti warna, garis, dan huruf tema, termasuk dialog Keluar

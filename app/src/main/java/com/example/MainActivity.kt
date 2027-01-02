@@ -213,7 +213,7 @@ class MainActivity : ComponentActivity() {
                         "javascript:(function(){ try {" +
                         "var d=JSON.parse('$escaped');" +
                         "if(d.waterLevel!==undefined) currentWaterLevel=parseInt(d.waterLevel);" +
-                        "if(d.pumpStatus!==undefined) pumpStatus=d.pumpStatus;" +
+                        "if(d.pumpStatus!==undefined) pumpStatus=pompaDariAlat(d.pumpStatus);" +
                         "if(d.autoOffEnabled!==undefined) autoOffEnabled=d.autoOffEnabled;" +
                         // Jumat 10/07/2026 - v3.12.0: dulu cuma autoOffEnabled yg dipetakan, autoOnEnabled
                         // dari ESP tak pernah nyampe JS (bug lama) — toggle Batas Hidup jadi tak sinkron.

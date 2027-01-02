@@ -63,7 +63,7 @@
     try {
       var d = JSON.parse(str);
       if (d.waterLevel     !== undefined) currentWaterLevel = parseInt(d.waterLevel);
-      if (d.pumpStatus     !== undefined) pumpStatus = d.pumpStatus;
+      if (d.pumpStatus     !== undefined) pumpStatus = pompaDariAlat(d.pumpStatus);
       if (d.autoOffEnabled !== undefined) autoOffEnabled = d.autoOffEnabled;
       if (d.autoOffLevel   !== undefined) autoOffLevel = d.autoOffLevel;
       if (d.autoOnLevel    !== undefined) autoOnLevel = d.autoOnLevel;

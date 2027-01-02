@@ -2,6 +2,14 @@
 const RIWAYAT = {
  "app": [
   {
+   "versi": "3.25.0",
+   "tanggal": "2027-01-02",
+   "catatan": [
+    "Ubah: pompa dimatikan sempat tampil menyala lagi sebentar => tampilan tetap sesuai tombol sampai alat mengonfirmasi",
+    "Tambah: gambar wiring di Info & Panduan (sementara, belum dicek di rangkaian asli)"
+   ]
+  },
+  {
    "versi": "3.24.0",
    "tanggal": "2027-01-02",
    "catatan": [
