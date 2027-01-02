@@ -2,6 +2,13 @@
 const RIWAYAT = {
  "app": [
   {
+   "versi": "3.30.0",
+   "tanggal": "2027-01-02",
+   "catatan": [
+    "Tambah: Simulasi sensor di Beranda: gambar tangki dan jarak dari bacaan alat yang sebenarnya (butuh firmware alat 2.22.0)"
+   ]
+  },
+  {
    "versi": "3.29.2",
    "tanggal": "2027-01-02",
    "catatan": [
@@ -312,6 +319,16 @@ const RIWAYAT = {
   }
  ],
  "alat": [
+  {
+   "versi": "2.22.0",
+   "tanggal": "2027-01-02",
+   "catatan": [
+    "Ubah: tombol di layar jadwal solat hanya menampilkan Subuh => digeser satu per satu sampai Isya",
+    "Ubah: animasi geser LCD terlalu cepat (0,2 dtk) => 0,56 dtk, arahnya mengikuti tombol ON atau OFF",
+    "Ubah: tombol kadang meloncati layar saat dilepas => satu tekanan satu layar",
+    "Tambah: status membawa jarak sensor dan jumlah gema"
+   ]
+  },
   {
    "versi": "2.21.0",
    "tanggal": "2027-01-02",

@@ -1114,6 +1114,10 @@
         .pnd summary { cursor:pointer; font-weight:700; color:var(--text-primary); }
         .pnd ul, .pnd ol { padding-left:20px; margin:8px 0 0; }
         .pnd li { margin-bottom:4px; }
+        #sensorGelombang path { animation:gema 1.2s linear infinite; opacity:0; }
+        #sensorGelombang path:nth-child(2) { animation-delay:.4s; }
+        #sensorGelombang path:nth-child(3) { animation-delay:.8s; }
+        @keyframes gema { from { transform:translateY(0); opacity:1; } to { transform:translateY(40px); opacity:0; } }
     </style>
 </head>
 
@@ -1205,6 +1209,7 @@
                 <canvas id="waterCanvas" width="150" height="150" style="position:absolute;top:0;left:0;"></canvas>
                 <div class="water-level-text" id="waterLevelVal">75%<span>Isi Tangki</span></div>
             </div>
+            <button type="button" class="btn-sm" id="sensorBtn" style="margin-top:10px;"><i class="fa-solid fa-wave-square"></i> Simulasi sensor</button>
         </div>
 
         <!-- Status Card (with pump toggle merged) -->
@@ -1358,7 +1363,7 @@
                 </button>
                 <div class="dev-note" id="fwInfo" style="margin-top:8px;"></div>
             </div>
-        <div class="footer">Dibuat oleh Riyan &copy; 2026 · Versi <span id="appVersion">3.29.2</span><br><span
+        <div class="footer">Dibuat oleh Riyan &copy; 2026 · Versi <span id="appVersion">3.30.0</span><br><span
                 style="font-size: 0.65rem; opacity: 0.6; display: block; margin-top: 4px;"><i
                     class="fa-regular fa-calendar-check"></i> Update: <span id="buildTimestamp">memuat...</span></span>
         </div>
@@ -1475,6 +1480,29 @@
         <div id="isiLayarPenuh" style="width:100%; height:100%;"></div>
         <button type="button" aria-label="Tutup layar penuh" onclick="tutupLayarPenuh()"
             style="position:fixed; top:12px; right:12px; width:44px; height:44px; border-radius:50%; border:0; background:rgba(255,255,255,0.85); color:#000; font-size:1.2rem;"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+
+    <!-- Simulasi sensor: digambar dari bacaan alat yang sebenarnya -->
+    <div class="code-modal" id="sensorModal">
+        <div class="code-container" style="max-width: 420px;">
+            <div class="code-header">
+                <h3><i class="fa-solid fa-wave-square" style="color: var(--accent-cyan);"></i> Simulasi Sensor</h3>
+                <button class="close-btn" id="closeSensorBtn"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div style="padding: 16px; overflow-y: auto; max-height: 72vh;">
+                <svg id="sensorSvg" viewBox="0 0 220 225" style="width:100%; max-height:46vh; display:block;" aria-label="Tangki dan sensor jarak">
+                    <rect x="40" y="25" width="140" height="190" rx="8" fill="none" stroke="var(--text-secondary)" stroke-width="3"/>
+                    <rect id="sensorAir" x="43" y="210" width="134" height="2" fill="#1e90ff" opacity="0.75"/>
+                    <rect x="43" y="28" width="134" height="42" fill="#f59e0b" opacity="0.15"/>
+                    <text x="177" y="66" font-size="9" text-anchor="end" fill="var(--text-secondary)">zona buta &lt; 25 cm</text>
+                    <rect x="92" y="14" width="36" height="16" rx="4" fill="#475569"/>
+                    <g id="sensorGelombang" fill="none" stroke="#22d3ee" stroke-width="2"><path d="M95 34q15 10 30 0"/><path d="M88 34q22 20 44 0"/><path d="M81 34q29 30 58 0"/></g>
+                    <line id="sensorGaris" x1="64" y1="30" x2="64" y2="210" stroke="var(--text-primary)" stroke-dasharray="4 3"/>
+                    <text id="sensorCm" x="72" y="120" font-size="16" font-weight="700" fill="var(--text-primary)"></text>
+                </svg>
+                <div id="sensorTeks" class="dev-note" style="font-size:0.85rem; line-height:1.8; margin-top:10px;"></div>
+            </div>
+        </div>
     </div>
 
     <!-- Wiring Modal -->
@@ -2098,6 +2126,7 @@
         let espMaxRun = null;
         let maxRunSynced = false;
         let espFw = null, espDryRun = null;
+        let espJarak, espMentah, espGema; // bacaan sensor dari alat (firmware 2.22.0)
         const isDemoMode = DEMO;
         let schedules = [];
         try {
@@ -3142,6 +3171,37 @@
             try { native.setLayarPenuh(false); } catch (e) { /* di browser */ }
             return true;
         }
+        // Gambar tangki dari jarak yang diukur alat. Skala: 0 cm = y30, 100 cm (kosong) = y210.
+        const sensorModal = document.getElementById('sensorModal');
+        function gambarSensor() {
+            if (!sensorModal.classList.contains('show')) return;
+            const uji = isDemoMode;
+            const jarak = uji ? Math.round(100 - currentWaterLevel * 0.75) : espJarak;
+            const gema = uji ? 5 : espGema;
+            const el = id => document.getElementById(id);
+            const ada = isOnline && sensorOk && jarak !== undefined;
+            const terbaca = ada && jarak >= 0;
+            const dekat = ada && jarak < 0 && gema > 0;
+            const y = terbaca ? 30 + Math.min(100, jarak) * 1.8 : dekat ? 55 : 212;
+            el('sensorAir').setAttribute('y', Math.min(y, 210));
+            el('sensorAir').setAttribute('height', Math.max(2, 212 - y));
+            el('sensorGaris').setAttribute('y2', y);
+            el('sensorCm').textContent = terbaca ? jarak + ' cm' : '';
+            el('sensorGelombang').style.display = ada && gema > 0 ? '' : 'none';
+            let isi;
+            if (!isOnline) isi = 'Alat offline: belum ada bacaan.';
+            else if (!sensorOk) isi = '<b>Tidak ada gema (0/5).</b> Cek kabel sensor TRIG, ECHO, dan daya.';
+            else if (jarak === undefined) isi = 'Alat belum mengirim jarak. Perbarui firmware alat ke 2.22.0.';
+            else if (dekat) isi = `Gema ${gema}/5, tetapi lebih dekat dari 25 cm atau lebih jauh dari 400 cm: dianggap <b>penuh</b>.`;
+            else isi = `Jarak sensor ke air: <b>${jarak} cm</b><br>` +
+                (uji || espMentah < 0 ? '' : `Bacaan mentah: ${espMentah} cm${espMentah !== jarak ? ' (lonjakan ditahan)' : ''}<br>`) +
+                `Gema diterima: ${gema}/5<br>Level: (100 − ${jarak}) ÷ 75 = <b>${currentWaterLevel}%</b><br>100 cm = kosong, 25 cm = penuh` +
+                (uji ? '<br><i>Mode uji coba: angka contoh, bukan dari sensor.</i>' : '');
+            el('sensorTeks').innerHTML = isi;
+        }
+        document.getElementById('sensorBtn').addEventListener('click', () => { sensorModal.classList.add('show'); gambarSensor(); });
+        document.getElementById('closeSensorBtn').addEventListener('click', () => sensorModal.classList.remove('show'));
+        setInterval(gambarSensor, 1000);
         const wiringModal = document.getElementById('wiringModal');
         const wiringGuideBtn = document.getElementById('wiringGuideBtn');
         const closeWiringBtn = document.getElementById('closeWiringBtn');

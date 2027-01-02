@@ -1,5 +1,7 @@
 # Catatan Perubahan
 
+## 3.30.0 (2027-01-02)
+- Tambah: Simulasi sensor di Beranda: gambar tangki dan jarak dari bacaan alat yang sebenarnya (butuh firmware alat 2.22.0)
 ## 3.29.2 (2027-01-02)
 - Ubah: internet HP sempat putus atau belum siap membuat aplikasi terus "Terputus" => menyambung ulang sendiri tiap 5 detik sampai berhasil (aplikasi dan layanan latar)
 ## 3.29.1 (2027-01-02)
