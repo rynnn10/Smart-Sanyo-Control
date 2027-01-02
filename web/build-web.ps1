@@ -20,7 +20,7 @@ $inject = @'
 $html = $html -replace '</head>', $inject
 
 Set-Content -Path (Join-Path $web 'index.html') -Value $html -Encoding UTF8
-Copy-Item (Join-Path $assets 'demo.js'), (Join-Path $assets 'riwayat.js'), (Join-Path $assets 'wiring.png'), (Join-Path $assets 'wiring3d.png'), (Join-Path $assets 'alat3d.mp4'), (Join-Path $assets 'depan.png'), (Join-Path $assets 'pin-d1.svg'), (Join-Path $assets 'pad-bms.svg'), (Join-Path $assets 'dioda.svg') $web -Force
+Copy-Item (Join-Path $assets 'demo.js'), (Join-Path $assets 'riwayat.js'), (Join-Path $assets 'wiring.png'), (Join-Path $assets 'wiring3d.png'), (Join-Path $assets 'alat3d.mp4'), (Join-Path $assets 'depan.png'), (Join-Path $assets 'pin-d1.svg'), (Join-Path $assets 'pad-bms.svg'), (Join-Path $assets 'dioda.svg'), (Join-Path $assets 'panduan-buzzer.svg'), (Join-Path $assets 'panduan-baterai.svg') $web -Force
 Copy-Item (Join-Path $assets 'logo.png'), (Join-Path $assets 'logo-kecil.png') $web -Force
 Copy-Item (Join-Path $assets 'vendor') $web -Recurse -Force
 Copy-Item (Join-Path $assets 'config.js') (Join-Path $web 'config.js') -Force

@@ -1057,7 +1057,9 @@
         #tab-home .manual-btn { padding-top:11px; padding-bottom:11px; }
         #tab-home .timer-row .btn-sm { padding-top:6px; padding-bottom:6px; }
         #tab-home #waterCanvas { width:100%; height:100%; }
-        #tab-home #sensorBtn { position:absolute; right:10px; top:8px; margin:0 !important; padding:7px 10px; }
+        #tab-home .judul-air { display:flex; align-items:center; justify-content:space-between; gap:8px; width:100%; margin-bottom:8px; }
+        #tab-home .judul-air .visualizer-title { margin:0; }
+        #tab-home #sensorBtn { margin:0 !important; padding:7px 10px; flex:none; }
         #tab-home .status-card { gap:9px !important; }
         .sehat { display:flex; flex-wrap:wrap; justify-content:center; gap:6px 12px; font-size:.68rem; color:var(--text-secondary); }
         .sehat span { display:inline-flex; align-items:center; gap:5px; }
@@ -1133,7 +1135,7 @@
                 <span id="sWifi"><i></i><b>WiFi</b></span>
                 <span id="sSensor"><i></i><b>Sensor</b></span>
                 <span id="sFw"><i></i><b>Firmware</b></span>
-                <span id="sListrik" role="button" tabindex="0" style="cursor:pointer;text-decoration:underline dotted;"><i></i><b>Listrik ?</b></span>
+                <span id="sBaterai" role="button" tabindex="0" style="cursor:pointer;text-decoration:underline dotted;"><i></i><b>Baterai ?</b></span>
             </div>
             <div id="realtimeClock">
                 <span id="clockTime">00:00:00</span>&nbsp;|&nbsp;<span id="clockDate">Selasa, 1 Juli 2026</span>
@@ -1156,12 +1158,11 @@
 
         <!-- Water Level Circle -->
         <div class="glass-card visualizer-card">
-            <div class="visualizer-title"><i class="fa-solid fa-water"></i> Ketinggian Air</div>
+            <div class="judul-air"><div class="visualizer-title"><i class="fa-solid fa-water"></i> Ketinggian Air</div><button type="button" class="btn-sm" id="sensorBtn" aria-label="Simulasi sensor" title="Simulasi sensor"><i class="fa-solid fa-wave-square"></i> Radar</button></div>
             <div class="water-container" id="waterContainer">
                 <canvas id="waterCanvas" width="150" height="150" style="position:absolute;top:0;left:0;"></canvas>
                 <div class="water-level-text" id="waterLevelVal">75%<span>Isi Tangki</span></div>
             </div>
-            <button type="button" class="btn-sm" id="sensorBtn" aria-label="Simulasi sensor" title="Simulasi sensor"><i class="fa-solid fa-wave-square"></i> Radar</button>
         </div>
 
         <!-- Status Card (with pump toggle merged) -->
@@ -1302,7 +1303,7 @@
                 </button>
                 <div class="dev-note" id="fwInfo" style="margin-top:8px;"></div>
             </div>
-        <div class="footer">Dibuat oleh Riyan &copy; 2026 · Versi <span id="appVersion">3.33.0</span><br><span
+        <div class="footer">Dibuat oleh Riyan &copy; 2026 · Versi <span id="appVersion">3.34.0</span><br><span
                 style="font-size: 0.65rem; opacity: 0.6; display: block; margin-top: 4px;"><i
                     class="fa-regular fa-calendar-check"></i> Update: <span id="buildTimestamp">memuat...</span></span>
         </div>
@@ -1446,20 +1447,17 @@
         </div>
     </div>
 
-    <!-- Cara kerja deteksi listrik, dengan angka asli dari pin A0 -->
-    <div class="code-modal" id="listrikModal">
+    <!-- Estimasi baterai dari angka pin A0 -->
+    <div class="code-modal" id="bateraiModal">
         <div class="code-container" style="max-width: 420px;">
             <div class="code-header">
-                <h3><i class="fa-solid fa-bolt" style="color: var(--accent-cyan);"></i> Deteksi Listrik</h3>
-                <button class="close-btn" id="closeListrikBtn"><i class="fa-solid fa-xmark"></i></button>
+                <h3><i class="fa-solid fa-battery-half" style="color: var(--accent-cyan);"></i> Baterai</h3>
+                <button class="close-btn" id="closeBateraiBtn"><i class="fa-solid fa-xmark"></i></button>
             </div>
             <div style="padding:16px; overflow-y:auto; max-height:72vh; font-size:.85rem; line-height:1.7;">
-                <div id="listrikAngka" style="text-align:center; margin-bottom:12px;"></div>
-                <p><b>Yang dibaca: adaptor, bukan isi baterai.</b></p>
-                <p>12V dari adaptor terlalu tinggi untuk pin A0, jadi diperkecil oleh pembagi tegangan:</p>
-                <p style="text-align:center;">+12V &rarr; 12k &rarr; <b>A0</b> &rarr; 1k + 220 &rarr; GND</p>
-                <p>Tegangan di A0 sekitar 1,1V. Alat membacanya sebagai angka 0 sampai 1023 (0 sampai 3,2V).</p>
-                <p>Di atas 300: listrik ada. Di bawah 150 selama 3 detik: listrik padam, dan notifikasi dikirim.</p>
+                <div id="bateraiAngka" style="text-align:center; margin-bottom:12px;"></div>
+                <div class="biaya-form"><label>Samakan dengan multimeter (volt di IN step-down)<input type="number" step="0.01" min="5" max="13" id="kaliInput" placeholder="mis. 7.95"></label></div>
+                <p>Persen dihitung dari tegangan total baterai 2S: 8,4V = 100%, 7,6V = sekitar 45%, 6,4V = 0%. Ini <b>perkiraan</b>: saat diisi angkanya terbaca lebih tinggi, saat dipakai sedikit lebih rendah.</p>
             </div>
         </div>
     </div>
@@ -1472,6 +1470,20 @@
                     Panduan</h3><button class="close-btn" id="closeWiringBtn"><i class="fa-solid fa-xmark"></i></button>
             </div>
             <div style="padding: 20px; overflow-y: auto; max-height: 70vh;">
+                <!-- v3.34.0: wiring yang sedang dikerjakan, paling atas -->
+                <p style="color: var(--accent-cyan); font-weight: 700; font-size: 0.9rem; margin-bottom: 6px;"><i class="fa-solid fa-volume-high"></i> Pasang Buzzer (transistor)</p>
+                <img src="panduan-buzzer.svg" alt="Wiring buzzer dengan transistor 2N2222" onclick="bukaLayarPenuh(this)" style="width:100%; border-radius:12px; display:block;">
+                <details class="pnd"><summary>Cara tes kerasnya buzzer</summary>
+                    <ol>
+                        <li>Pasang aplikasi pengukur suara (cari "Sound Meter"). Taruh HP 30 cm dari buzzer.</li>
+                        <li>Tekan <b>Tes</b> di Pengaturan &rarr; Atur Notifikasi &amp; Suara &rarr; Buzzer. Catat angka <b>Max</b> (dB).</li>
+                        <li>Tes penentu: cabut daya, <b>lepas dioda</b>, sambung buzzer (&minus;) langsung ke GND, nyalakan. Buzzer bunyi terus. Catat dB-nya: itu batas kemampuan buzzer.</li>
+                        <li>Kalau lewat transistor hampir sama (beda 2 dB), rangkaiannya sudah benar. Kalau jauh lebih pelan, tukar kaki E dan C.</li>
+                        <li>Mau lebih keras dari batas itu: ganti buzzer atau sirene 12V.</li>
+                    </ol>
+                </details>
+                <p style="color: var(--accent-cyan); font-weight: 700; font-size: 0.9rem; margin: 14px 0 6px;"><i class="fa-solid fa-battery-half"></i> Pasang Baca Baterai (A0)</p>
+                <img src="panduan-baterai.svg" alt="Wiring baca tegangan baterai ke pin A0" onclick="bukaLayarPenuh(this)" style="width:100%; border-radius:12px; display:block; margin-bottom:16px;">
                 <!-- v3.5.0: modal wiring diperluas jadi Info & Panduan -->
                 <p style="color: var(--accent-cyan); font-weight: 700; font-size: 0.9rem; margin-bottom: 6px;"><i class="fa-solid fa-house-signal"></i> Tentang</p>
                 <p style="color: var(--text-secondary); font-size: 0.82rem; line-height: 1.6; margin-bottom: 16px;">Smart Sanyo Control memantau level air tangki (sensor AJ-SR04M) dan mengendalikan pompa via relay, terhubung <b>WeMos D1 Mini (ESP8266)</b> ke aplikasi lewat <b>MQTT</b> (broker publik <code>broker.emqx.io</code>) — tanpa server sendiri. Bisa dipakai dari APK & website sekaligus, tersinkron lintas perangkat.</p>
@@ -1494,17 +1506,6 @@
                 </ul>
 
                 <p style="color: var(--accent-cyan); font-weight: 700; font-size: 0.9rem; margin-bottom: 8px;"><i class="fa-solid fa-screwdriver-wrench"></i> Bongkar & Pasang Ulang</p>
-                <details class="pnd"><summary>Pasang deteksi listrik padam (A0)</summary>
-                    <p>Bahan: resistor <b>100 k&Omega;</b>, resistor <b>22 k&Omega;</b>, kabel kecil. Cabut adaptor dan matikan baterai dulu.</p>
-                    <ol>
-                        <li>Pastikan adaptor <b>12V</b> (ukur dulu). Di atas 14V jangan dipasang.</li>
-                        <li>Resistor 22 k dari <b>A0</b> ke <b>GND</b> D1 Mini. Pasang ini <b>lebih dulu</b>.</li>
-                        <li>Resistor 100 k dari <b>A0</b> ke <b>+ adaptor</b>, diambil di soket DC, sebelum dioda dan charger.</li>
-                        <li>GND adaptor, step-down, dan D1 Mini harus tersambung jadi satu.</li>
-                        <li>Bungkus sambungan dengan heatshrink, lalu nyalakan. Di A0 harus sekitar <b>2V</b>.</li>
-                    </ol>
-                    <p>Baris di Beranda menampilkan "Listrik ada". Notifikasi padam sampai ke HP hanya kalau router WiFi masih menyala; kalau router ikut mati, notifikasinya masuk setelah tersambung lagi.</p>
-                </details>
                 <details class="pnd"><summary>1. Baca dulu (keselamatan)</summary>
 <ul><li><b>Cabut adaptor dan listrik 220V</b> sebelum membuka box.</li><li>Matikan <b>tombol hitam kecil</b> di sisi holder (on/off baterai) dan <b>saklar daya</b> hijau di tutup.</li><li>Sebelum menyolder, <b>keluarkan keempat baterai</b>.</li><li>Jangan biarkan sekrup atau potongan kabel tertinggal di dalam box.</li><li>Belum ada sekring di jalur baterai: tutup semua sambungan telanjang dengan heatshrink.</li></ul>
                 </details>
@@ -2320,9 +2321,9 @@
             sehat('sWifi', isOnline ? espRssiValue > -75 : false, !isOnline ? 'WiFi putus' : espRssiValue > -75 ? 'WiFi baik' : 'WiFi lemah');
             sehat('sSensor', isOnline ? sensorOk : null, !isOnline ? 'Sensor ?' : sensorOk ? 'Sensor baik' : 'Sensor mati');
             sehat('sFw', isOnline && espFw ? true : null, isOnline && espFw ? 'Alat ' + espFw : 'Alat ?');
-            document.getElementById('sListrik').style.display = '';
-            sehat('sListrik', !isOnline || espListrik < 0 ? null : espListrik === 1, !isOnline || espListrik < 0 ? 'Listrik ?' : espListrik === 1 ? 'Listrik ada' : 'Listrik padam');
-            gambarListrik();
+            const bat = isOnline ? estimasiBaterai(bacaA0(), kaliBaterai()) : null;
+            sehat('sBaterai', !bat ? null : bat.persen === null || bat.persen > 25, !bat ? 'Baterai ?' : bat.persen === null ? 'Adaptor' : 'Baterai ' + bat.persen + '%');
+            gambarBaterai();
             const jr = isDemoMode ? Math.round(100 - currentWaterLevel * 0.75) : espJarak;
             if (isOnline && sensorOk && jr >= 0 && jr !== riwayatJarak[0]) riwayatJarak = [jr, ...riwayatJarak].slice(0, 6);
 
@@ -2734,17 +2735,41 @@
         document.getElementById('sensorBtn').addEventListener('click', () => { sensorModal.classList.add('show'); gambarSensor(); });
         document.getElementById('closeSensorBtn').addEventListener('click', () => sensorModal.classList.remove('show'));
         setInterval(gambarSensor, 1000);
-        const listrikModal = document.getElementById('listrikModal');
-        function gambarListrik() {
-            if (!listrikModal.classList.contains('show')) return;
-            const v = espA0 === undefined ? null : espA0 * 3.2 / 1023;
-            document.getElementById('listrikAngka').innerHTML = !isOnline ? 'Alat offline: belum ada bacaan.'
-                : v === null ? 'Perbarui firmware alat ke 2.24.0 untuk melihat angka A0.'
-                : `<div style="font-size:2rem;font-weight:800;">${espA0}</div>pin A0 &asymp; <b>${v.toFixed(2)} V</b>, adaptor &asymp; <b>${(v * 10.9).toFixed(1)} V</b><br>` +
-                  (espA0 > 300 ? 'Listrik ada' : espListrik === 0 ? 'Listrik padam' : 'A0 belum menerima tegangan: cek resistor dan kabelnya');
+        // <baterai>
+        // A0 lewat pembagi 12k / (1k+220): volt = a0 * 3,2/1023 * 13215/1215. Kurva 2S Li-ion.
+        function estimasiBaterai(a0, kali) {
+            if (a0 === undefined || a0 === null || a0 < 100) return null;
+            const volt = a0 * 3.2 / 1023 * 13215 / 1215 * kali;
+            if (volt > 8.7) return { volt, persen: null }; // di atas isi penuh: yang terbaca adaptor
+            const k = [[6.4, 0], [7.0, 10], [7.4, 25], [7.6, 45], [7.8, 60], [8.0, 75], [8.4, 100]];
+            let persen = volt >= 8.37 ? 100 : 0;
+            for (let i = 1; i < k.length && volt < 8.37; i++)
+                if (volt >= k[i - 1][0] && volt <= k[i][0]) persen = k[i - 1][1] + (volt - k[i - 1][0]) / (k[i][0] - k[i - 1][0]) * (k[i][1] - k[i - 1][1]);
+            return { volt, persen: Math.round(persen) };
         }
-        document.getElementById('sListrik').addEventListener('click', () => { listrikModal.classList.add('show'); gambarListrik(); });
-        document.getElementById('closeListrikBtn').addEventListener('click', () => listrikModal.classList.remove('show'));
+        // </baterai>
+        let riwayatA0 = [];
+        // rata-rata 5 bacaan supaya persen tidak loncat
+        function bacaA0() { return riwayatA0.length ? riwayatA0.reduce((a, b) => a + b, 0) / riwayatA0.length : espA0; }
+        function kaliBaterai() { return +store.getItem('kaliBaterai') || 1; }
+        const bateraiModal = document.getElementById('bateraiModal');
+        function gambarBaterai() {
+            if (!bateraiModal.classList.contains('show')) return;
+            const b = isOnline ? estimasiBaterai(bacaA0(), kaliBaterai()) : null;
+            document.getElementById('bateraiAngka').innerHTML = !isOnline ? 'Alat offline: belum ada bacaan.'
+                : espA0 === undefined ? 'Perbarui firmware alat ke 2.24.0.'
+                : !b ? `Angka A0: <b>${espA0}</b>. Belum ada tegangan: cek 12k ke IN+ step-down dan 1k + 220 ke GND.`
+                : `<div style="font-size:2rem;font-weight:800;">${b.persen === null ? 'Adaptor' : b.persen + '%'}</div><b>${b.volt.toFixed(2)} V</b> &bull; angka A0 ${espA0}`;
+        }
+        document.getElementById('sBaterai').addEventListener('click', () => { bateraiModal.classList.add('show'); gambarBaterai(); });
+        document.getElementById('closeBateraiBtn').addEventListener('click', () => bateraiModal.classList.remove('show'));
+        document.getElementById('kaliInput').addEventListener('change', e => {
+            const a0 = bacaA0(), asli = +e.target.value, dasar = estimasiBaterai(a0, 1);
+            if (dasar && asli >= 5 && asli <= 13 && Math.abs(asli / dasar.volt - 1) < 0.2) store.setItem('kaliBaterai', asli / dasar.volt);
+            else if (!e.target.value) store.removeItem('kaliBaterai');
+            else showNotification('Angka terlalu jauh dari bacaan alat, cek rangkaian', 'fa-triangle-exclamation');
+            updateUI();
+        });
         const wiringModal = document.getElementById('wiringModal');
         const wiringGuideBtn = document.getElementById('wiringGuideBtn');
         const closeWiringBtn = document.getElementById('closeWiringBtn');
@@ -2848,7 +2873,7 @@
         }
         // v3.22.0: saklar per jenis notifikasi; kunci = jenis yang dikirim SanyoService
         const JENIS_NOTIF = { prayer: ['azan', 'Notifikasi waktu salat'], water_low: ['air', 'Air hampir habis'], water_high: ['air', 'Tangki hampir penuh'],
-            dry_run: ['air', 'Air tidak naik (sumur kering)'], timer: ['pompa', 'Timer selesai'], max_run: ['pompa', 'Pompa diputus (terlalu lama)'], sensor: ['air', 'Sensor jarak bermasalah'], listrik: ['pompa', 'Listrik padam / menyala'], offline: ['pompa', 'Alat offline'] };
+            dry_run: ['air', 'Air tidak naik (sumur kering)'], timer: ['pompa', 'Timer selesai'], max_run: ['pompa', 'Pompa diputus (terlalu lama)'], sensor: ['air', 'Sensor jarak bermasalah'], offline: ['pompa', 'Alat offline'] };
         const notifTypes = document.getElementById('notifSetModal');
         Object.entries(JENIS_NOTIF).forEach(([k, [grup, n]]) => notifTypes.querySelector('[data-grup="' + grup + '"]').insertAdjacentHTML('beforeend',
             '<div class="control-row" style="margin-top:12px;"><span class="control-desc">' + n + '</span><label class="switch"><input type="checkbox" data-notif="' + k + '" aria-label="' + n + '"><span class="slider"></span></label></div>'));

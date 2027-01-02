@@ -2,6 +2,16 @@
 const RIWAYAT = {
  "app": [
   {
+   "versi": "3.34.0",
+   "tanggal": "2027-01-03",
+   "catatan": [
+    "Ubah: pin A0 untuk deteksi listrik => estimasi baterai dari tegangan step-down, bisa disamakan dengan multimeter",
+    "Tambah: gambar wiring buzzer dan baca baterai di bagian atas Info & Panduan, berikut cara tes kerasnya buzzer",
+    "Ubah: tombol Radar menimpa judul Ketinggian Air => sebaris di sampingnya",
+    "Hapus: notifikasi dan panduan listrik padam"
+   ]
+  },
+  {
    "versi": "3.33.0",
    "tanggal": "2027-01-03",
    "catatan": [
